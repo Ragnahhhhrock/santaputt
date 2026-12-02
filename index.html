@@ -21,11 +21,11 @@ html,body{margin:0;height:100%;background:#0b1530;color:#fff;font-family:'Press 
 #top,#bot,#views{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;font-size:8px;gap:6px;flex:none}
 #top b,#bot b{color:#ffd24a;font-weight:normal}
 #views{justify-content:center;padding-top:2px;padding-bottom:2px}
-#views button{flex:1;padding:8px 2px;background:#1f2f63;border-bottom-color:#0d1633}
+#views button{flex:1;padding:12px 4px;background:#1f2f63;border-bottom-color:#0d1633}
 #views button.on{background:#ffd24a;color:#222;border-bottom-color:#a8851d}
 #stage{flex:1;min-height:0;position:relative;overflow:hidden}
 canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none}
-button{font-family:inherit;font-size:8px;background:#c0272d;color:#fff;border:0;border-bottom:3px solid #6e1015;padding:8px 10px;cursor:pointer}
+button{font-family:inherit;font-size:9px;background:#c0272d;color:#fff;border:0;border-bottom:4px solid #6e1015;padding:12px 18px;min-height:44px;border-radius:999px;cursor:pointer;touch-action:manipulation}
 button:active{transform:translateY(2px)}
 button.g{background:#2e8b57;border-bottom-color:#1a5434}
 #ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,10,30,.8);z-index:5;padding:14px;box-sizing:border-box}
@@ -61,7 +61,7 @@ body.intitle #top,body.intitle #views,body.intitle #bot,body.intitle #tools{disp
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1deg)}}
 @keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-7px)}60%{transform:translateY(-7px)}}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-#playBtn{font-size:16px;padding:16px 26px;background:#2e8b57;border-bottom:5px solid #1a5434;box-shadow:0 0 0 3px #ffd24a;animation:pulse 1.4s ease-in-out infinite;margin:4px 0 12px}
+#playBtn{font-size:16px;padding:18px 30px;border-radius:999px;background:#2e8b57;border-bottom:5px solid #1a5434;box-shadow:0 0 0 3px #ffd24a;animation:pulse 1.4s ease-in-out infinite;margin:4px 0 12px}
 .tbtns{display:flex;flex-direction:column;gap:8px;align-items:stretch;margin-bottom:0}
 .spacer{flex:1;min-height:150px}
 .hrow{display:flex;align-items:flex-end;justify-content:center;gap:14px;margin-bottom:10px}
@@ -86,8 +86,9 @@ body.intitle #top,body.intitle #views,body.intitle #bot,body.intitle #tools{disp
 #card input{font-family:inherit;font-size:10px;width:100%;box-sizing:border-box;padding:8px;margin:6px 0;border:3px solid #ffd24a;background:#0b1530;color:#fff;text-transform:uppercase;text-align:center}
 #card .msg{color:#8dff8d;min-height:12px}
 #tools{position:absolute;top:6px;right:6px;z-index:4;display:flex;gap:6px}
-#tools button{background:rgba(18,34,74,.88);border:2px solid #ffd24a;border-bottom-width:3px;padding:7px 8px;font-size:7px}
-#card .menu button{display:block;width:100%;margin:10px 0;padding:12px 8px;font-size:9px}
+#tools button{background:rgba(18,34,74,.88);border:2px solid #ffd24a;border-bottom-width:4px;padding:10px 14px;font-size:8px}
+#card .menu button{display:block;width:100%;margin:12px 0;padding:16px 12px;min-height:52px;font-size:11px}
+#bot button{padding:10px 12px;font-size:8px}
 </style>
 </head>
 <body>
