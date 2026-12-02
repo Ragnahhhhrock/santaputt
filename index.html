@@ -285,10 +285,32 @@ function caneBox(x,y,w,h,ht){
 }
 function floorTex(){
   const sc=2,c=document.createElement('canvas');c.width=164*sc;c.height=284*sc;const g=c.getContext('2d');
-  for(let y=0;y<284;y+=8)for(let x=0;x<164;x+=8){g.fillStyle=(((x+y)>>3)&1)?'#2d7a4b':'#29704a';g.fillRect(x*sc,y*sc,8*sc,8*sc);}
-  let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
-  LV.ice.forEach(z=>{const X=z[0]-8,Y=z[1]-8;g.fillStyle='#bfe9f5';g.fillRect(X*sc,Y*sc,z[2]*sc,z[3]*sc);g.fillStyle='#fff';for(let i=0;i<z[2]*z[3]/160;i++)g.fillRect((X+rnd()*(z[2]-6))*sc,(Y+rnd()*(z[3]-1))*sc,(3+rnd()*4)*sc,sc);});
-  LV.snow.forEach(z=>{const X=z[0]-8,Y=z[1]-8;g.fillStyle='#eef3f8';g.fillRect(X*sc,Y*sc,z[2]*sc,z[3]*sc);g.fillStyle='#c5d2e0';for(let i=0;i<z[2]*z[3]/30;i++)g.fillRect((X+rnd()*(z[2]-1))*sc,(Y+rnd()*(z[3]-1))*sc,sc,sc);});
+  /* christmas village green: fresh snow, soft drifts, santa sled trails (visual only) */
+  for(let y=0;y<284;y+=8)for(let x=0;x<164;x+=8){g.fillStyle=(((x+y)>>3)&1)?'#eef4fb':'#e6eef8';g.fillRect(x*sc,y*sc,8*sc,8*sc);}
+  let seed=0;for(const ch of LV.name)seed=(seed*31+ch.charCodeAt(0))>>>0;seed=seed||7;
+  const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  /* drifts */
+  for(let i=0;i<26;i++){const dx=rnd()*164,dy=rnd()*284,dw=14+rnd()*26,dh=3+rnd()*5;g.fillStyle='#d3e0ef';g.fillRect((dx)*sc,(dy)*sc,dw*sc,dh*sc);g.fillStyle='#fff';g.fillRect((dx+2)*sc,(dy-1)*sc,(dw-6)*sc,2*sc);}
+  /* sled trails: two parallel runners along a curved path */
+  const trails=2+Math.floor(rnd()*2);
+  for(let k=0;k<trails;k++){
+    const fromL=rnd()<0.5,y0=30+rnd()*220,y1=Math.max(10,Math.min(274,y0+(rnd()-0.5)*160));
+    const x0=fromL?-4:168,x1=fromL?168:-4,cx1=40+rnd()*84,cy1=y0+(rnd()-0.5)*140,cx2=40+rnd()*84,cy2=y1+(rnd()-0.5)*140;
+    [[-2.3,'#b9c9dc',1.5],[2.3,'#b9c9dc',1.5],[-2.3,'#9fb3cc',0.6],[2.3,'#9fb3cc',0.6]].forEach(r=>{
+      g.strokeStyle=r[1];g.lineWidth=r[2]*sc;g.lineCap='butt';g.beginPath();
+      for(let s=0;s<=60;s++){const t=s/60,u=1-t,px=u*u*u*x0+3*u*u*t*cx1+3*u*t*t*cx2+t*t*t*x1,py=u*u*u*y0+3*u*u*t*cy1+3*u*t*t*cy2+t*t*t*y1;
+        const tx=3*u*u*(cx1-x0)+6*u*t*(cx2-cx1)+3*t*t*(x1-cx2),ty=3*u*u*(cy1-y0)+6*u*t*(cy2-cy1)+3*t*t*(y1-cy2),tl=Math.hypot(tx,ty)||1;
+        const X=px+(-ty/tl)*r[0],Y=py+(tx/tl)*r[0];s?g.lineTo(X*sc,Y*sc):g.moveTo(X*sc,Y*sc);}
+      g.stroke();});
+    /* cross-ties between runners */
+    g.fillStyle='#c6d4e5';for(let s=2;s<60;s+=3){const t=s/60,u=1-t,px=u*u*u*x0+3*u*u*t*cx1+3*u*t*t*cx2+t*t*t*x1,py=u*u*u*y0+3*u*u*t*cy1+3*u*t*t*cy2+t*t*t*y1;g.fillRect((px-1)*sc,(py-1)*sc,2*sc,sc);}
+  }
+  /* snow sparkle */
+  g.fillStyle='#fff';for(let i=0;i<260;i++)g.fillRect(rnd()*164*sc,rnd()*284*sc,sc,sc);
+  g.fillStyle='#c9d8ea';for(let i=0;i<160;i++)g.fillRect(rnd()*164*sc,rnd()*284*sc,sc,sc);
+  LV.ice.forEach(z=>{const X=z[0]-8,Y=z[1]-8;g.fillStyle='#8fcfe6';g.fillRect((X-1)*sc,(Y-1)*sc,(z[2]+2)*sc,(z[3]+2)*sc);g.fillStyle='#bfe9f5';g.fillRect(X*sc,Y*sc,z[2]*sc,z[3]*sc);g.fillStyle='#e4f7fc';for(let i=0;i<z[2]*z[3]/220;i++)g.fillRect((X+rnd()*(z[2]-10))*sc,(Y+rnd()*(z[3]-4))*sc,(8+rnd()*10)*sc,2*sc);g.fillStyle='#fff';for(let i=0;i<z[2]*z[3]/160;i++)g.fillRect((X+rnd()*(z[2]-6))*sc,(Y+rnd()*(z[3]-1))*sc,(3+rnd()*4)*sc,sc);
+    g.fillStyle='#7fbdd6';for(let i=0;i<z[2]*z[3]/900+2;i++){let cx=X+rnd()*z[2],cy=Y+rnd()*z[3];for(let j=0;j<8;j++){g.fillRect(cx*sc,cy*sc,sc,sc);cx+=(rnd()<0.5?-1:1)*(1+rnd()*2);cy+=(rnd()<0.5?-1:1)*(1+rnd()*2);cx=Math.max(X,Math.min(X+z[2]-1,cx));cy=Math.max(Y,Math.min(Y+z[3]-1,cy));}}});
+  LV.snow.forEach(z=>{const X=z[0]-8,Y=z[1]-8;g.fillStyle='#a9bdd6';g.fillRect((X-1)*sc,(Y-1)*sc,(z[2]+2)*sc,(z[3]+2)*sc);g.fillStyle='#fdfeff';g.fillRect(X*sc,Y*sc,z[2]*sc,z[3]*sc);g.fillStyle='#b4c6dc';for(let i=0;i<z[2]*z[3]/30;i++)g.fillRect((X+rnd()*(z[2]-1))*sc,(Y+rnd()*(z[3]-1))*sc,sc,sc);});
   const t=new THREE.CanvasTexture(c);t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;return t;
 }
 function add(g,geo,mat,x,y,z,sh){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(sh!==false)m.castShadow=true;g.add(m);return m;}
@@ -370,7 +392,7 @@ function addGarland(g){
   animFns.push(t=>{mats.forEach((m,k)=>{m.color.setHex(cols[k]);if(((Math.floor(t*2.5)+k)%2)!==0)m.color.multiplyScalar(0.2);});});
 }
 /* terrain meshes */
-const MAT_WOOD=M(0xc98a3f),MAT_SNOW=M(0xa9c4e0),MAT_DECK=M(0x2d7a4b),MAT_RAMP=M(0x3a8f5c);
+const MAT_WOOD=M(0xc98a3f),MAT_SNOW=M(0xa9c4e0),MAT_DECK=M(0xdce8f4),MAT_RAMP=M(0xc2d5ea);
 function arcMeshes(a){
   const ms=[],ro=(a.r+a.th/2)*S,ri=(a.r-a.th/2)*S,ht=0.9,sw=a.a1-a.a0,n=Math.max(2,Math.round(sw*a.r*S/0.8));
   for(let i=0;i<n;i++){
@@ -433,10 +455,10 @@ function buildLevel(){
   const slab=new THREE.Mesh(new THREE.BoxGeometry(17.6,0.5,29.6),MAT.brown);slab.position.set(9,-0.26,15);slab.receiveShadow=true;g.add(slab);
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(16.4,28.4),new THREE.MeshStandardMaterial({map:floorTex(),roughness:1}));
   fl.rotation.x=-Math.PI/2;fl.position.set(9,0,15);fl.receiveShadow=true;g.add(fl);
-  const tee=new THREE.Mesh(new THREE.CircleGeometry(0.55,16),new THREE.MeshBasicMaterial({color:0x1c5e3a}));
+  const tee=new THREE.Mesh(new THREE.CircleGeometry(0.55,16),new THREE.MeshBasicMaterial({color:0xb9c9dc}));
   tee.rotation.x=-Math.PI/2;tee.position.set(LV.tee[0]*S,0.012+heightAt(LV.tee[0],LV.tee[1]),LV.tee[1]*S);g.add(tee);
   const hx=LV.hole[0]*S,hz=LV.hole[1]*S,hh=heightAt(LV.hole[0],LV.hole[1]);
-  const ring=new THREE.Mesh(new THREE.CircleGeometry(0.68,20),new THREE.MeshBasicMaterial({color:0x143b27}));ring.rotation.x=-Math.PI/2;ring.position.set(hx,hh+0.014,hz);g.add(ring);
+  const ring=new THREE.Mesh(new THREE.CircleGeometry(0.68,20),new THREE.MeshBasicMaterial({color:0x5b7594}));ring.rotation.x=-Math.PI/2;ring.position.set(hx,hh+0.014,hz);g.add(ring);
   const hole=new THREE.Mesh(new THREE.CircleGeometry(0.52,20),new THREE.MeshBasicMaterial({color:0x000000}));hole.rotation.x=-Math.PI/2;hole.position.set(hx,hh+0.02,hz);g.add(hole);
   flagObj=new THREE.Group();flagObj.position.set(hx+0.6,hh,hz);
   add(flagObj,new THREE.CylinderGeometry(0.03,0.03,1.8,6),MAT.white,0,0.9,0);
