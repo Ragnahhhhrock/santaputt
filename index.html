@@ -46,7 +46,6 @@ button.g{background:#2e8b57;border-bottom-color:#1a5434}
 #title>#heroBg,#title>#scrim,#title>#tCast{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 #title>#heroBg{background:url(hero.jpg) center top/cover no-repeat;image-rendering:pixelated;-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 24%,transparent 48%);mask-image:linear-gradient(180deg,#000 0%,#000 24%,transparent 48%)}
 #title>#scrim{background:linear-gradient(180deg,rgba(9,16,48,.05) 0%,rgba(9,16,48,.22) 40%,rgba(9,16,48,.5) 100%)}
-#title>#tCast{image-rendering:pixelated}
 body.intitle #top,body.intitle #views,body.intitle #bot,body.intitle #tools{display:none}
 .logo{margin:10px 0 2px;line-height:1.05;filter:drop-shadow(0 4px 0 #3a0a0e) drop-shadow(0 0 14px rgba(255,210,74,.35));animation:bob 2.4s ease-in-out infinite}
 .logo .l1,.logo .l2{display:block;font-size:clamp(30px,11vw,58px);letter-spacing:2px}
@@ -634,68 +633,47 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeEleme
 
 /* ---------- title screen: animated cast (dancing elves + snowmen, flying reindeer) ---------- */
 const castCv=document.getElementById('tCast'),cg=castCv.getContext('2d');
-let CPX=3,CW=0,CH=0;
-function sizeCast(){CPX=innerWidth>760?4:3;CW=Math.ceil(innerWidth/CPX);CH=Math.ceil(innerHeight/CPX);if(castCv.width!==CW)castCv.width=CW;if(castCv.height!==CH)castCv.height=CH;}
+let CDPR=1;
+function sizeCast(){CDPR=Math.min(window.devicePixelRatio||1,2);const w=Math.round(innerWidth*CDPR),h=Math.round(innerHeight*CDPR);if(castCv.width!==w)castCv.width=w;if(castCv.height!==h)castCv.height=h;}
 addEventListener('resize',sizeCast);
-const px=(x,y,w,h,c)=>{cg.fillStyle=c;cg.fillRect(Math.round(x),Math.round(y),w,h);};
-function disc(cx,cy,r,c){for(let dy=-r;dy<=r;dy++){const hw=Math.floor(Math.sqrt(r*r-dy*dy+r*0.6));px(cx-hw,cy+dy,hw*2+1,1,c);}}
-function snowPatch(cx,b,w){px(cx-w,b,w*2,1,'#ffffff');px(cx-w+2,b+1,w*2-4,1,'#bcd0ea');}
-function drawElf(cx,b,t,ph,tun,hat){
-  const beat=t*4+ph,f=Math.floor(beat)&1,by=b-Math.round(Math.abs(Math.sin(beat*Math.PI))*2),sx=f?1:-1;
-  snowPatch(cx,b,8);
-  const lb=by-2-(f?0:2),rb=by-2-(f?2:0);
-  px(cx-3,lb-3,2,3,'#d62839');px(cx-4,lb,3,2,PAL.K);
-  px(cx+1,rb-3,2,3,'#ffffff');px(cx+1,rb,3,2,PAL.K);
-  px(cx-4,by-14,8,9,tun);px(cx-4,by-14,8,1,'#ffffff');px(cx-4,by-6,8,1,'#ffffff');px(cx-4,by-9,8,1,PAL.K);px(cx-1,by-9,2,1,PAL.Y);
-  [[-6,f],[4,1-f]].forEach(a=>{if(a[1]){px(cx+a[0],by-19,2,6,tun);px(cx+a[0],by-21,2,2,PAL.S);}else{px(cx+a[0],by-13,2,5,tun);px(cx+a[0],by-8,2,2,PAL.S);}});
-  px(cx-3,by-20,6,6,PAL.S);px(cx-4,by-19,1,2,PAL.S);px(cx+3,by-19,1,2,PAL.S);px(cx-5,by-20,1,1,PAL.S);px(cx+4,by-20,1,1,PAL.S);
-  px(cx-2,by-18,1,1,PAL.K);px(cx+1,by-18,1,1,PAL.K);px(cx-3,by-17,1,1,PAL.P);px(cx+2,by-17,1,1,PAL.P);px(cx-1,by-16,2,1,f?'#7a1f1f':'#b3402d');
-  px(cx-4,by-21,8,1,'#ffffff');px(cx-3,by-23,6,2,hat);px(cx-2,by-25,4,2,hat);px(cx-1+sx,by-27,2,2,hat);px(cx-1+sx*2,by-29,2,2,'#ffffff');
+/* sprite sheets: frames side by side, n frames of w x h; deer nose positions let Rudolph's nose glow */
+const SHEETS={
+  elfG:{src:'sprites/elf_green.png',n:8,w:162,h:190,fps:7},
+  elfR:{src:'sprites/elf_red.png',n:8,w:146,h:190,fps:7},
+  snow:{src:'sprites/snowman.png',n:8,w:154,h:190,fps:6},
+  deer:{src:'sprites/deer.png',n:6,w:188,h:150,fps:11,noses:[[183,55],[181,59],[180,63],[183,59],[183,52],[185,62]]}
+};
+Object.values(SHEETS).forEach(o=>{o.img=new Image();o.img.src=o.src;});
+/* draw one frame with its feet-line bottom-centre at (cx,by), drawn dh tall */
+function spr(o,cx,by,dh,t,ph,flip){
+  if(!o.img.complete||!o.img.naturalWidth)return null;
+  const fi=Math.floor(t*o.fps+ph)%o.n,k=dh/o.h,dw=o.w*k;
+  cg.save();cg.translate(cx,by-dh);if(flip)cg.scale(-1,1);
+  cg.drawImage(o.img,fi*o.w,0,o.w,o.h,-dw/2,0,dw,dh);cg.restore();
+  return{fi:fi,k:k,dw:dw};
 }
-function drawSnowman(cx,b,t,ph){
-  const beat=t*3+ph,f=Math.floor(beat)&1,sw=Math.round(Math.sin(beat*Math.PI)*1.6),by=b-Math.round(Math.abs(Math.sin(beat*Math.PI))*2);
-  snowPatch(cx,b,9);
-  const mx=cx+sw,hx=cx+sw*2,y1=by-6,y2=by-14,y3=by-20;
-  disc(cx,y1,6,'#d8e4f0');disc(cx-1,y1-1,5,'#ffffff');
-  disc(mx,y2,4,'#d8e4f0');disc(mx-1,y2-1,3,'#ffffff');
-  disc(hx,y3,3,'#d8e4f0');disc(hx-1,y3-1,2,'#ffffff');
-  const arm=(sd,up)=>{const x0=mx+sd*4;for(let i=0;i<5;i++)px(x0+sd*(i+1),y2+(up?-1-i:1+i)-1,1,1,PAL.B);if(up){px(mx+sd*9,y2-7,1,1,PAL.B);px(mx+sd*7,y2-7,1,1,PAL.B);}};
-  arm(-1,f);arm(1,1-f);
-  px(mx-3,y2-4,7,2,'#d62839');px(mx+(f?2:-3),y2-2,2,4,'#d62839');
-  px(mx,y2-1,1,1,PAL.K);px(mx,y2+1,1,1,PAL.K);px(cx,y1-2,1,1,PAL.K);px(cx,y1+1,1,1,PAL.K);
-  px(hx-2,y3-1,1,1,PAL.K);px(hx+1,y3-1,1,1,PAL.K);px(hx-1,y3,3,1,PAL.O);
-  [[-2,1],[-1,2],[0,2],[1,2],[2,1]].forEach(m=>px(hx+m[0],y3+m[1],1,1,PAL.K));
-  const tl=f?1:-1;
-  px(hx-4,y3-3,9,1,PAL.K);px(hx-3+tl,y3-7,7,4,PAL.K);px(hx-3+tl,y3-4,7,1,'#d62839');
-}
-function drawDeer(cx,cy,t,ph,dir,rudolph){
-  const f=Math.floor(t*7+ph)&1,m=(x,y,w,h,c)=>px(dir>0?cx+x:cx-x-w,cy+y,w,h,c),bn=PAL.b,dk=PAL.B;
-  for(let i=0;i<6;i++){cg.globalAlpha=1-i/6;m(-12-i*4,Math.round(Math.sin(t*6+i+ph)*3)-1,1+(i<3?1:0),1+(i<3?1:0),i%2?'#ffffff':PAL.Y);}
-  cg.globalAlpha=1;
-  if(f){m(-8,3,2,1,bn);m(-10,4,2,1,bn);m(-11,5,1,1,PAL.K);m(4,3,2,1,bn);m(6,4,2,1,bn);m(8,5,1,1,PAL.K);}
-  else{m(-6,3,1,4,dk);m(-6,7,1,1,PAL.K);m(3,3,1,4,dk);m(3,7,1,1,PAL.K);m(-4,3,1,3,bn);m(5,3,1,3,bn);}
-  m(-7,-3,12,6,bn);m(-7,2,12,1,'#8a5a2c');m(-9,-3,2,2,'#ffffff');m(-1,-3,1,6,PAL.R);m(2,0,2,2,PAL.Y);
-  m(4,-6,3,5,bn);m(6,-8,5,4,bn);m(10,-7,2,3,bn);m(5,-9,1,2,dk);m(8,-7,1,1,PAL.K);
-  m(6,-12,1,4,dk);m(8,-12,1,4,dk);m(5,-11,1,1,dk);m(9,-13,1,1,dk);m(7,-14,1,1,dk);m(4,-12,1,1,dk);
-  if(rudolph){const on=Math.sin(t*6+ph)>-0.3;if(on){cg.globalAlpha=0.35;m(10,-9,5,5,'#ff6a6a');cg.globalAlpha=1;}m(11,-7,2,2,'#ff2a2a');}
+function snowPatch(cx,b,w){cg.fillStyle='#ffffff';cg.beginPath();cg.ellipse(cx,b,w,5,0,0,6.3);cg.fill();cg.fillStyle='#bcd0ea';cg.beginPath();cg.ellipse(cx,b+3,w*0.75,3,0,0,6.3);cg.fill();}
+function drawDeer(cx,cy,dh,t,ph,dir,rudolph){
+  const o=SHEETS.deer,r=spr(o,cx,cy+dh/2,dh,t,ph,dir<0);if(!r||!rudolph)return;
+  const nz=o.noses[r.fi],nx=dir<0?cx+(r.dw/2-nz[0]*r.k):cx-r.dw/2+nz[0]*r.k,ny=cy-dh/2+nz[1]*r.k,pu=0.55+0.45*Math.sin(t*6+ph);
+  cg.fillStyle='rgba(255,70,70,'+(0.25+0.25*pu)+')';cg.beginPath();cg.arc(nx,ny,dh*0.11,0,6.3);cg.fill();
+  cg.fillStyle='#ff2a2a';cg.beginPath();cg.arc(nx,ny,dh*0.045,0,6.3);cg.fill();
 }
 function drawCast(){
   if(!titleVisible())return;
-  if(castCv.width!==CW||castCv.height!==CH)sizeCast();
-  cg.clearRect(0,0,CW,CH);
-  const t=tAll,sp=document.querySelector('#title .spacer').getBoundingClientRect(),gy=Math.round((sp.bottom-6)/CPX);
+  if(castCv.width!==Math.round(innerWidth*CDPR))sizeCast();
+  cg.setTransform(CDPR,0,0,CDPR,0,0);cg.clearRect(0,0,innerWidth,innerHeight);cg.imageSmoothingEnabled=true;cg.imageSmoothingQuality='high';
+  const t=tAll,W=innerWidth,H=innerHeight,sp=document.querySelector('#title .spacer').getBoundingClientRect(),gy=sp.bottom-6;
+  const dh=Math.min(96,W*0.215),dd=dh*0.68;
   /* Santa's team, left to right */
-  const span=CW+120,tx=((t*11)%span)-60,ty=Math.round(CH*0.24);
-  for(let i=0;i<3;i++)drawDeer(Math.round(tx-i*30),Math.round(ty+Math.sin(t*2.2-i*0.9)*4),t,i*0.37,1,i===0);
+  const tx=((t*34)%(W+440))-220,ty=H*0.24;
+  for(let i=0;i<3;i++)drawDeer(tx-i*dd*1.35,ty+Math.sin(t*2.2-i*0.9)*10,dd,t,i*1.7,1,false);
   /* Rudolph flying home the other way, just above the dancers */
-  const rx=CW+40-((t*15+40)%(CW+90)),ry=Math.round((sp.top+40)/CPX+Math.sin(t*3)*5);
-  if(sp.bottom>0)drawDeer(Math.round(rx),ry,t,1.3,-1,true);
+  if(sp.bottom>0)drawDeer(W+120-((t*46+120)%(W+240)),sp.top+55+Math.sin(t*3)*14,dd,t,2.3,-1,true);
   /* dance floor */
-  if(sp.bottom>0&&sp.bottom<innerHeight+120){
-    const xs=[0.11,0.30,0.5,0.70,0.89],kind=['e','s','e','s','e'];
-    xs.forEach((u,i)=>{const cx=Math.round(CW*u);
-      if(kind[i]==='e')drawElf(cx,gy,t,i*0.45,i===2?'#d62839':'#2e9e55',i===2?'#2e9e55':'#d62839');
-      else drawSnowman(cx,gy,t,i*0.6);});
+  if(sp.bottom>0&&sp.bottom<H+120){
+    const xs=[0.11,0.30,0.5,0.70,0.89],ks=['elfG','snow','elfR','snow','elfG'],bw=Math.min(W,520),bx=(W-bw)/2;
+    xs.forEach((u,i)=>{const o=SHEETS[ks[i]],cx=bx+bw*u;snowPatch(cx,gy,dh*0.4);spr(o,cx,gy,dh,t,i*1.7,false);});
   }
 }
 
