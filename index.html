@@ -63,11 +63,11 @@ button.g{background:#2e8b57;border-bottom-color:#1a5434}
 .cocoa{display:inline-block;margin:10px 0 4px;padding:10px 14px;background:#7b4a2d;color:#fff;text-decoration:none;font-size:8px;border-bottom:4px solid #4a2a16;box-shadow:0 0 0 2px #ffd24a;line-height:1.6}
 .cocoa:active{transform:translateY(2px)}
 .foot .cocoa{color:#fff}
-.foot .p30{display:inline-flex;align-items:center;gap:8px;margin-top:6px;max-width:100%;box-sizing:border-box;padding:3px 14px 3px 4px;background:#ffd21f;color:#0f1b3d;border:3px solid #0f1b3d;border-radius:999px;box-shadow:0 0 0 2px #fff;text-decoration:none;text-shadow:none;font-size:7px;line-height:1.4;text-align:left}
-.foot .p30 img{height:30px;width:30px;object-fit:contain;image-rendering:pixelated;border-radius:50%;background:#0b1530;flex:none}
+.foot .p30{display:inline-flex;align-items:center;gap:6px;min-height:30px;margin-top:6px;max-width:100%;box-sizing:border-box;padding:3px 12px 3px 5px;background:#16234F;color:#F2F5FA;border:2px solid #F2F5FA;border-radius:999px;box-shadow:3px 3px 0 0 #050A1F;text-decoration:none;text-shadow:none;font-size:7px;font-weight:700;line-height:1.2;text-align:left}
+.foot a.p30{color:#F2F5FA}
+.foot .p30 img{height:22px;width:22px;object-fit:contain;image-rendering:pixelated;display:block;flex:none}
 .foot .p30 span{white-space:nowrap}
-.foot a.p30{color:#0f1b3d}
-#card .foot .p30 img{height:24px;width:24px}
+#card .foot .p30{min-height:26px}#card .foot .p30 img{height:18px;width:18px}
 #card input{font-family:inherit;font-size:10px;width:100%;box-sizing:border-box;padding:8px;margin:6px 0;border:3px solid #ffd24a;background:#0b1530;color:#fff;text-transform:uppercase;text-align:center}
 #card .msg{color:#8dff8d;min-height:12px}
 #tools{position:absolute;top:6px;right:6px;z-index:4;display:flex;gap:6px}
@@ -104,7 +104,7 @@ button.g{background:#2e8b57;border-bottom-color:#1a5434}
     <a class="cocoa" href="https://donate.stripe.com/28E9ALgKJ3tP7t6gTaaAw0f" target="_blank" rel="noopener">&#9749; BUY ME A HOT COCOA - $5</a>
     <div>Another <a href="https://malgordon.com" target="_blank" rel="noopener">Mal Gordon</a> creation</div>
     <div>Another <a href="https://30products30days.com" target="_blank" rel="noopener">30 Products 30 Days Challenge</a> creation</div>
-    <a class="p30" href="https://30products30days.com" target="_blank" rel="noopener" aria-label="30 Products 30 Days Challenge"><img src="mascot.png" alt=""><span>30 PRODUCTS<br>30 DAYS</span></a>
+    <a class="p30" href="https://30products30days.com/?ref=badge" target="_blank" rel="noopener" aria-label="Part of 30 Products 30 Days"><img src="mascot.png" alt="" width="22" height="22"><span>Part of 30 Products 30 Days</span></a>
   </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -510,7 +510,7 @@ function showFinal(){
   showOv('<h1>MERRY CHRISTMAS!</h1><table><tr><td></td><td>PAR</td><td>YOU</td></tr>'+rows+'<tr><td><b>TOTAL</b></td><td>'+par+'</td><td>'+tot+'</td></tr></table><p class="big">'+(d===0?'EVEN PAR':d>0?'+'+d:d)+'</p>'+(best!==null?'<p>BEST: '+best+'</p>':'')+'<p>TIME '+fmtT(ms)+'</p>'
     +'<div id="subBox"><p>ENTER YOUR NAME FOR<br>THE HIGH SCORE TABLE</p><input id="pname" maxlength="10" value="'+esc(nm)+'" placeholder="NAME" autocomplete="off"><button class="g" id="subBtn" onclick="submitScore()">SAVE SCORE</button></div><p class="msg" id="subMsg"></p>'
     +'<p><button class="g" onclick="startGame()">PLAY AGAIN</button> <button onclick="sfx.click();showTitle()">MENU</button></p>'
-    +'<div class="foot"><a class="p30" href="https://30products30days.com" target="_blank" rel="noopener" aria-label="30 Products 30 Days Challenge"><img src="mascot.png" alt=""><span>30 PRODUCTS<br>30 DAYS</span></a></div>');
+    +'<div class="foot"><a class="p30" href="https://30products30days.com/?ref=badge" target="_blank" rel="noopener" aria-label="Part of 30 Products 30 Days"><img src="mascot.png" alt="" width="22" height="22"><span>Part of 30 Products 30 Days</span></a></div>');
 }
 function showTitle(){
   state='title';clearTimeout(autoT);hideOv();drag=null;paused=false;inGame=false;stopMusic();
