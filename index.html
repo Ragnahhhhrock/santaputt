@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Santa Putt - Christmas Mini Golf</title>
+<!-- Google tag (gtag.js) - served first-party via Google tag gateway (Cloudflare) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-K2NMGQ1NBW"></script>
+<script>
+window.dataLayer=window.dataLayer||[];
+function gtag(){dataLayer.push(arguments);}
+gtag('js',new Date());
+gtag('config','G-K2NMGQ1NBW');
+function ev(n,p){try{gtag('event',n,p||{});}catch(e){}}
+document.addEventListener('click',function(e){var l=e.target.closest&&e.target.closest('a[href^="http"]');if(l)ev(l.classList.contains('cocoa')?'donate_click':'outbound_click',{link_url:l.href});});
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#0b1530;color:#fff;font-family:'Press Start 2P',monospace;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -174,7 +184,7 @@ const sfx={
   finale(){[392,523,659,784,659,784,1047].forEach((f,i)=>{tone(f,.2,'square',.045,i*.14);tone(f/2,.2,'triangle',.05,i*.14);});this.sleighBells(20,.9);}
 };
 function syncMute(){['mb','mb2'].forEach(id=>{const b=document.getElementById(id);if(b)b.textContent=mute?'SND OFF':'SND ON';});}
-function toggleMute(){mute=!mute;try{localStorage.setItem('santaPuttMute',mute?'1':'0');}catch(e){}syncMute();if(!mute){initAudio();sfx.click();}}
+function toggleMute(){mute=!mute;ev('sound_toggle',{sound:mute?'off':'on'});try{localStorage.setItem('santaPuttMute',mute?'1':'0');}catch(e){}syncMute();if(!mute){initAudio();sfx.click();}}
 
 /* ---------- background music playlist (plays during gameplay, loops) ---------- */
 const TRACKS=['music/track1.mp3','music/track2.mp3'];
@@ -205,13 +215,14 @@ function pauseHtml(){
 }
 function pauseGame(){
   if(paused||!inGame||(state!=='aim'&&state!=='roll'&&state!=='sink'))return;
-  paused=true;pauseAt=performance.now();drag=null;showOv(pauseHtml());
+  ev('game_pause',{hole:lv+1});paused=true;pauseAt=performance.now();drag=null;showOv(pauseHtml());
 }
 function resumeGame(){
   if(!paused)return;
   paused=false;t0+=performance.now()-pauseAt;hideOv();
 }
 function quitToHome(){
+  ev('game_quit',{hole:lv+1});
   if(paused){paused=false;t0+=performance.now()-pauseAt;}
   inGame=false;stopMusic();showTitle();
 }
@@ -453,7 +464,7 @@ function viewTarget(){
   if(l>0.6)dirH.set(hx/l,0,hz/l);
   return{p:V(bx-dirH.x*4.6,2.9,bz-dirH.z*4.6),l:V(bx+dirH.x*3,0.2,bz+dirH.z*3)};
 }
-function setView(v){view=v;document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));}
+function setView(v){if(v!==view)ev('camera_view',{view:v});view=v;document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));}
 addEventListener('keydown',e=>{const m={'1':'top','2':'angle','3':'follow','4':'corner'};if(m[e.key])setView(m[e.key]);});
 function updateCamera(dt){
   const t=viewTarget();
@@ -470,6 +481,7 @@ function camBasis(){
 
 /* ---------- game flow ---------- */
 function loadLevel(i,snap){
+  ev('hole_start',{hole:i+1,hole_name:LEVELS[i].name,par:LEVELS[i].par});
   clearTimeout(autoT);lv=i;LV=LEVELS[i];strokes=0;ball={x:LV.tee[0],y:LV.tee[1],vx:0,vy:0};state='aim';sinkT=0;drag=null;sunk=false;
   walls=LV.walls.concat(BORDER);
   sl=LV.sleigh?{x:8,y:LV.sleigh.y,w:LV.sleigh.w,h:LV.sleigh.h,vx:0,t:0,speed:LV.sleigh.speed}:null;
@@ -484,8 +496,8 @@ function hud(){
 }
 function showOv(html){document.getElementById('card').innerHTML=html;document.getElementById('ov').style.display='flex';}
 function hideOv(){document.getElementById('ov').style.display='none';}
-function startGame(){initAudio();sfx.sleighBells(8);document.getElementById('title').classList.add('hide');scores=[];t0=performance.now();tEnd=0;submitted=false;paused=false;loadLevel(0);inGame=true;if(mus.paused)playMusic();}
-function restartHole(){if(state==='title'||state==='final')return;initAudio();loadLevel(lv,false);}
+function startGame(){ev('game_start');initAudio();sfx.sleighBells(8);document.getElementById('title').classList.add('hide');scores=[];t0=performance.now();tEnd=0;submitted=false;paused=false;loadLevel(0);inGame=true;if(mus.paused)playMusic();}
+function restartHole(){if(state==='title'||state==='final')return;ev('hole_restart',{hole:lv+1});initAudio();loadLevel(lv,false);}
 function nextHole(){initAudio();if(lv+1>=LEVELS.length)showFinal();else loadLevel(lv+1);}
 function scoreName(s,par,ok){
   if(!ok)return 'MAX SHOTS';
@@ -495,6 +507,7 @@ function scoreName(s,par,ok){
 }
 function finishHole(ok){
   state='done';sunk=ok;scores[lv]=ok?strokes:MAXS;
+  ev('hole_complete',{hole:lv+1,hole_name:LV.name,par:LV.par,strokes:strokes,sunk:ok,result:scoreName(strokes,LV.par,ok)});
   if(!ok)sfx.fail();else if(strokes===1)sfx.holeInOne();else if(strokes<LV.par)sfx.fanfare();else if(strokes===LV.par)sfx.par();else sfx.bogey();
   const last=lv+1>=LEVELS.length;
   showOv('<h1>'+scoreName(strokes,LV.par,ok)+'</h1><p>'+LV.name+'</p><p class="big">'+scores[lv]+' shots</p><p>PAR '+LV.par+'</p><p>'+(last?'TOTALLING UP...':'NEXT: '+LEVELS[lv+1].name)+'</p>');
@@ -506,6 +519,7 @@ function showFinal(){
   let best=null;try{best=parseInt(localStorage.getItem('santaPuttBest'),10);if(isNaN(best))best=null;if(best===null||tot<best){localStorage.setItem('santaPuttBest',String(tot));best=tot;}}catch(e){}
   const d=tot-par,ms=tEnd-t0;let nm='';try{nm=localStorage.getItem('santaPuttName')||'';}catch(e){}
   finalRun={strokes:tot,ms:Math.round(ms),holes:scores.slice()};
+  ev('game_complete',{total_strokes:tot,par:par,over_par:d,time_seconds:Math.round(ms/1000),value:tot});
   sfx.finale();
   showOv('<h1>MERRY CHRISTMAS!</h1><table><tr><td></td><td>PAR</td><td>YOU</td></tr>'+rows+'<tr><td><b>TOTAL</b></td><td>'+par+'</td><td>'+tot+'</td></tr></table><p class="big">'+(d===0?'EVEN PAR':d>0?'+'+d:d)+'</p>'+(best!==null?'<p>BEST: '+best+'</p>':'')+'<p>TIME '+fmtT(ms)+'</p>'
     +'<div id="subBox"><p>ENTER YOUR NAME FOR<br>THE HIGH SCORE TABLE</p><input id="pname" maxlength="10" value="'+esc(nm)+'" placeholder="NAME" autocomplete="off"><button class="g" id="subBtn" onclick="submitScore()">SAVE SCORE</button></div><p class="msg" id="subMsg"></p>'
@@ -517,7 +531,7 @@ function showTitle(){
   document.getElementById('title').classList.remove('hide');
   loadHomeScores();if(ac)sfx.theme();
 }
-function showHow(){
+function showHow(){ev('how_to_play_view');
   document.getElementById('title').classList.add('hide');
   showOv('<h1>HOW TO PLAY</h1><p>Drag back anywhere to aim, release to putt. Longer drag = harder hit.</p><p>9 holes, max 5 shots each. Lowest total wins, fastest time breaks ties.</p><p>Switch camera views below (or keys 1-4).</p><button class="g" onclick="sfx.click();showTitle()">BACK</button>');
 }
@@ -545,7 +559,7 @@ function submitScore(){
     .then(r=>r.json().then(j=>({ok:r.ok,j:j})))
     .then(({ok,j})=>{
       if(!ok){msg.textContent=(j.error||'COULD NOT SAVE').toUpperCase();btn.disabled=false;sfx.fail();return;}
-      submitted=true;document.getElementById('subBox').style.display='none';
+      ev('score_submit',{rank:j.rank});submitted=true;document.getElementById('subBox').style.display='none';
       msg.textContent='SAVED! YOU ARE #'+j.rank+' IN THE WORLD';
       if(j.rank<=5){sfx.holeInOne();myRow=j.scores[j.rank-1]||null;}else sfx.par();
       renderHome(j.scores);
@@ -595,7 +609,7 @@ function release(){
   if(!drag)return;const d=drag;drag=null;if(state!=='aim')return;
   const a=aimVec(d);if(a.len<8)return;
   const sp=30+230*a.pw;
-  ball.vx=a.x*sp;ball.vy=a.z*sp;strokes++;state='roll';hud();sfx.putt(a.pw);
+  ball.vx=a.x*sp;ball.vy=a.z*sp;strokes++;state='roll';hud();sfx.putt(a.pw);ev('shot_taken',{hole:lv+1,stroke:strokes,power:Math.round(a.pw*100)});
 }
 cv.addEventListener('pointerup',release);
 cv.addEventListener('pointercancel',()=>{drag=null;});
