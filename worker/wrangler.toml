@@ -1,0 +1,12 @@
+name = "santaputt-scores"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "santaputt-scores"
+database_id = "75f4c426-779c-4a7f-96b3-30d585eb1188"
+
+[[routes]]
+pattern = "api.santaputt.com"
+custom_domain = true
