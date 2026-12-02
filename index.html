@@ -65,6 +65,9 @@ button.g{background:#2e8b57;border-bottom-color:#1a5434}
 #card .foot .p30 img{height:32px}
 #card input{font-family:inherit;font-size:10px;width:100%;box-sizing:border-box;padding:8px;margin:6px 0;border:3px solid #ffd24a;background:#0b1530;color:#fff;text-transform:uppercase;text-align:center}
 #card .msg{color:#8dff8d;min-height:12px}
+#tools{position:absolute;top:6px;right:6px;z-index:4;display:flex;gap:6px}
+#tools button{background:rgba(18,34,74,.88);border:2px solid #ffd24a;border-bottom-width:3px;padding:7px 8px;font-size:7px}
+#card .menu button{display:block;width:100%;margin:10px 0;padding:12px 8px;font-size:9px}
 </style>
 </head>
 <body>
@@ -72,6 +75,7 @@ button.g{background:#2e8b57;border-bottom-color:#1a5434}
   <div id="top"><span id="hHole">HOLE 1/5</span><span>PAR <b id="hPar">3</b> &nbsp; SHOTS <b id="hStr">0</b></span><span>TIME <b id="hTime">0:00</b></span></div>
   <div id="stage">
     <canvas id="c"></canvas>
+    <div id="tools"><button id="musb" onclick="toggleMusic()">MUSIC ON</button><button id="pausebtn" onclick="pauseGame()">PAUSE</button></div>
     <div id="ov"><div id="card"></div></div>
   </div>
   <div id="views">
@@ -80,7 +84,7 @@ button.g{background:#2e8b57;border-bottom-color:#1a5434}
     <button data-v="follow" onclick="setView('follow')">3 FOLLOW</button>
     <button data-v="corner" onclick="setView('corner')">4 CORNER</button>
   </div>
-  <div id="bot"><b id="hName"></b><span><button onclick="sfx.click();showTitle()">MENU</button> <button onclick="restartHole()">RESTART</button> <button id="pb" onclick="togglePix()">PIXEL ON</button> <button id="mb" onclick="toggleMute()">SND ON</button></span></div>
+  <div id="bot"><b id="hName"></b><span><button onclick="restartHole()">RESTART</button> <button id="pb" onclick="togglePix()">PIXEL ON</button> <button id="mb" onclick="toggleMute()">SND ON</button></span></div>
 </div>
 <div id="title">
   <canvas id="tSnow"></canvas>
@@ -165,6 +169,47 @@ const sfx={
 };
 function syncMute(){['mb','mb2'].forEach(id=>{const b=document.getElementById(id);if(b)b.textContent=mute?'SND OFF':'SND ON';});}
 function toggleMute(){mute=!mute;try{localStorage.setItem('santaPuttMute',mute?'1':'0');}catch(e){}syncMute();if(!mute){initAudio();sfx.click();}}
+
+/* ---------- background music playlist (plays during gameplay, loops) ---------- */
+const TRACKS=['music/track1.mp3','music/track2.mp3'];
+let musicOn=true,trackI=0,inGame=false,paused=false,pauseAt=0;
+try{musicOn=localStorage.getItem('santaPuttMusic')!=='0';}catch(e){}
+const mus=new Audio();mus.preload='auto';mus.volume=0.5;mus.src=TRACKS[0];
+mus.addEventListener('ended',()=>{trackI=(trackI+1)%TRACKS.length;mus.src=TRACKS[trackI];playMusic();});
+function playMusic(){if(!musicOn||!inGame)return;const p=mus.play();if(p&&p.catch)p.catch(()=>{});}
+function stopMusic(){mus.pause();trackI=0;mus.src=TRACKS[0];}
+function syncMusic(){const b=document.getElementById('musb');if(b)b.textContent=musicOn?'MUSIC ON':'MUSIC OFF';}
+function toggleMusic(){
+  musicOn=!musicOn;try{localStorage.setItem('santaPuttMusic',musicOn?'1':'0');}catch(e){}
+  syncMusic();if(musicOn)playMusic();else mus.pause();
+  if(paused)showOv(pauseHtml());
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){mus.pause();pauseGame();}
+  else if(inGame&&musicOn)playMusic();
+});
+
+/* ---------- pause menu ---------- */
+function pauseHtml(){
+  return '<h1>PAUSED</h1><div class="menu"><button class="g" onclick="sfx.click();resumeGame()">RESUME</button>'
+    +'<button onclick="sfx.click();resumeGame();restartHole()">RESTART HOLE</button>'
+    +'<button onclick="toggleMusic()">'+(musicOn?'MUSIC ON':'MUSIC OFF')+'</button>'
+    +'<button onclick="toggleMute();showOv(pauseHtml())">'+(mute?'SOUND FX OFF':'SOUND FX ON')+'</button>'
+    +'<button onclick="sfx.click();quitToHome()">QUIT TO HOME</button></div>';
+}
+function pauseGame(){
+  if(paused||!inGame||(state!=='aim'&&state!=='roll'&&state!=='sink'))return;
+  paused=true;pauseAt=performance.now();drag=null;showOv(pauseHtml());
+}
+function resumeGame(){
+  if(!paused)return;
+  paused=false;t0+=performance.now()-pauseAt;hideOv();
+}
+function quitToHome(){
+  if(paused){paused=false;t0+=performance.now()-pauseAt;}
+  inGame=false;stopMusic();showTitle();
+}
+addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'||e.key==='P'){if(paused)resumeGame();else pauseGame();}});
 
 /* ---------- three.js setup ---------- */
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -433,7 +478,7 @@ function hud(){
 }
 function showOv(html){document.getElementById('card').innerHTML=html;document.getElementById('ov').style.display='flex';}
 function hideOv(){document.getElementById('ov').style.display='none';}
-function startGame(){initAudio();sfx.sleighBells(8);document.getElementById('title').classList.add('hide');scores=[];t0=performance.now();tEnd=0;submitted=false;loadLevel(0);}
+function startGame(){initAudio();sfx.sleighBells(8);document.getElementById('title').classList.add('hide');scores=[];t0=performance.now();tEnd=0;submitted=false;paused=false;loadLevel(0);inGame=true;if(mus.paused)playMusic();}
 function restartHole(){if(state==='title'||state==='final')return;initAudio();loadLevel(lv,false);}
 function nextHole(){initAudio();if(lv+1>=LEVELS.length)showFinal();else loadLevel(lv+1);}
 function scoreName(s,par,ok){
@@ -462,7 +507,7 @@ function showFinal(){
     +'<div class="foot"><a class="p30" href="https://30products30days.com" target="_blank" rel="noopener" aria-label="30 Products 30 Days Challenge"><img src="https://30products30days.com/brand/logos/launch-badge.svg" alt="30 Products 30 Days Challenge" height="32"></a></div>');
 }
 function showTitle(){
-  state='title';clearTimeout(autoT);hideOv();drag=null;
+  state='title';clearTimeout(autoT);hideOv();drag=null;paused=false;inGame=false;stopMusic();
   document.getElementById('title').classList.remove('hide');
   loadHomeScores();if(ac)sfx.theme();
 }
@@ -538,7 +583,7 @@ function aimVec(d){
   let x=d.b.r[0]*sdx+d.b.f[0]*(-sdy),z=d.b.r[1]*sdx+d.b.f[1]*(-sdy);const n=Math.hypot(x,z)||1;
   return{x:x/n,z:z/n,len:len,pw:Math.min(len,120)/120};
 }
-cv.addEventListener('pointerdown',e=>{if(state!=='aim')return;initAudio();const p=pos(e);drag={s:p,c:p,b:camBasis()};try{cv.setPointerCapture(e.pointerId);}catch(_){}});
+cv.addEventListener('pointerdown',e=>{if(state!=='aim'||paused)return;initAudio();const p=pos(e);drag={s:p,c:p,b:camBasis()};try{cv.setPointerCapture(e.pointerId);}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(!drag)return;drag.c=pos(e);const a=aimVec(drag),lvl=a.len<8?-1:a.pw<0.4?0:a.pw<0.75?1:2;if(lvl>=0&&lvl!==drag.lvl)sfx.aimTick(lvl);drag.lvl=lvl;});
 function release(){
   if(!drag)return;const d=drag;drag=null;if(state!=='aim')return;
@@ -676,11 +721,11 @@ function update3D(dt){
 let last=performance.now(),acc=0;
 function frame(now){
   const dt=Math.min(0.05,(now-last)/1000);last=now;tAll+=dt;
-  acc+=dt;while(acc>=1/240){physics(1/240);acc-=1/240;}
-  if(t0&&state!=='title'){document.getElementById('hTime').textContent=fmtT((tEnd||performance.now())-t0);}
+  acc+=dt;while(acc>=1/240){if(!paused)physics(1/240);acc-=1/240;}
+  if(t0&&state!=='title'){document.getElementById('hTime').textContent=fmtT((tEnd||(paused?pauseAt:performance.now()))-t0);}
   drawTitleSnow(dt);update3D(dt);renderer.render(scene,camera);requestAnimationFrame(frame);
 }
-resize();loadLevel(0);buildCast();syncMute();showTitle();
+resize();loadLevel(0);buildCast();syncMute();syncMusic();showTitle();
 setTimeout(resize,60);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
 requestAnimationFrame(frame);
