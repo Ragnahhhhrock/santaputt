@@ -37,7 +37,8 @@ button.g{background:#2e8b57;border-bottom-color:#1a5434}
 .logo .l1{color:#ff3b3b;-webkit-text-stroke:2px #fff}
 .logo .l2{background:repeating-linear-gradient(-45deg,#fff 0 8px,#d62839 8px 16px);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #fff;margin-top:6px}
 .tag{font-size:8px;color:#bfe9f5;margin:8px 0 4px;line-height:1.7}
-#cast{display:flex;align-items:flex-end;justify-content:center;gap:clamp(4px,2vw,14px);margin:8px 0 0;min-height:110px}
+#mascot{height:clamp(150px,26vh,230px);width:auto;image-rendering:pixelated;margin:6px 0 0;animation:bob 2.4s ease-in-out infinite reverse;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+#cast{display:flex;align-items:flex-end;justify-content:center;gap:clamp(4px,2vw,14px);margin:8px 0 0;min-height:60px}
 #cast canvas{image-rendering:pixelated;display:block}
 #cast .ch{animation:hop 1.2s ease-in-out infinite}
 #cast .ch:nth-child(2){animation-delay:.3s}#cast .ch:nth-child(3){animation-delay:.6s}#cast .ch:nth-child(4){animation-delay:.9s}#cast .ch:nth-child(5){animation-delay:.15s}
@@ -81,6 +82,7 @@ button.g{background:#2e8b57;border-bottom-color:#1a5434}
   <canvas id="tSnow"></canvas>
   <div class="logo"><span class="l1">SANTA</span><span class="l2">PUTT</span></div>
   <div class="tag">9 HOLES OF CHRISTMAS MINI GOLF</div>
+  <img id="mascot" src="mascot.png" alt="Santa swinging a candy-cane putter">
   <div id="cast"></div>
   <div class="ledge"></div>
   <button id="playBtn" onclick="startGame()">PLAY</button>
@@ -511,8 +513,8 @@ function spriteCanvas(map,sc){
   c.style.width=w*sc+'px';c.style.height=h*sc+'px';c.className='ch';return c;
 }
 function buildCast(){
-  const sc=Math.max(3,Math.min(5,Math.floor(innerWidth/90))),el=document.getElementById('cast');el.innerHTML='';
-  ['elf','santa','gift','deer','snowman'].forEach(k=>el.appendChild(spriteCanvas(SPR[k],sc)));
+  const sc=Math.max(2,Math.min(4,Math.floor(innerWidth/120))),el=document.getElementById('cast');el.innerHTML='';
+  ['elf','gift','deer','snowman'].forEach(k=>el.appendChild(spriteCanvas(SPR[k],sc)));
 }
 const tsn=document.getElementById('tSnow'),tsg=tsn.getContext('2d'),flakes=[];
 for(let i=0;i<90;i++)flakes.push({x:Math.random(),y:Math.random(),s:1+Math.random()*3,v:0.08+Math.random()*0.12,p:Math.random()*6});
