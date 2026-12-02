@@ -28,7 +28,7 @@ button.g{background:#2e8b57;border-bottom-color:#1a5434}
 .big{font-size:12px;color:#ffd24a}
 /* ---------- title screen ---------- */
 #title{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;
-  background:linear-gradient(180deg,rgba(9,16,48,.92) 0%,rgba(20,30,80,.72) 55%,rgba(11,21,48,.9) 100%);padding:14px 12px 10px;box-sizing:border-box;text-align:center}
+  background:linear-gradient(180deg,rgba(9,16,48,0) 60%,rgba(9,16,48,.35) 100%),url(hero.jpg) center top/cover no-repeat #0b1530;image-rendering:pixelated;padding:14px 12px 10px;box-sizing:border-box;text-align:center}
 #title.hide{display:none}
 #tSnow{position:fixed;inset:0;pointer-events:none;z-index:0}
 #title>*:not(#tSnow){position:relative;z-index:1}
@@ -36,9 +36,9 @@ button.g{background:#2e8b57;border-bottom-color:#1a5434}
 .logo .l1,.logo .l2{display:block;font-size:clamp(30px,11vw,58px);letter-spacing:2px}
 .logo .l1{color:#ff3b3b;-webkit-text-stroke:2px #fff}
 .logo .l2{background:repeating-linear-gradient(-45deg,#fff 0 8px,#d62839 8px 16px);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #fff;margin-top:6px}
-.tag{font-size:8px;color:#bfe9f5;margin:8px 0 4px;line-height:1.7}
-#mascot{height:clamp(150px,26vh,230px);width:auto;image-rendering:pixelated;margin:6px 0 0;animation:bob 2.4s ease-in-out infinite reverse;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
-#cast{display:flex;align-items:flex-end;justify-content:center;gap:clamp(4px,2vw,14px);margin:8px 0 0;min-height:60px}
+.tag{font-size:8px;color:#fff;text-shadow:0 2px 0 #0b1530,0 0 8px #0b1530;margin:8px 0 4px;line-height:1.7}
+#mascot{height:clamp(120px,19vh,175px);width:auto;flex:none;image-rendering:pixelated;margin:6px 0 0;animation:bob 2.4s ease-in-out infinite reverse;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+#cast{display:none;align-items:flex-end;justify-content:center;gap:clamp(4px,2vw,14px);margin:8px 0 0;min-height:60px}
 #cast canvas{image-rendering:pixelated;display:block}
 #cast .ch{animation:hop 1.2s ease-in-out infinite}
 #cast .ch:nth-child(2){animation-delay:.3s}#cast .ch:nth-child(3){animation-delay:.6s}#cast .ch:nth-child(4){animation-delay:.9s}#cast .ch:nth-child(5){animation-delay:.15s}
@@ -46,15 +46,19 @@ button.g{background:#2e8b57;border-bottom-color:#1a5434}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1deg)}}
 @keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-7px)}60%{transform:translateY(-7px)}}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-#playBtn{font-size:16px;padding:16px 34px;background:#2e8b57;border-bottom:5px solid #1a5434;box-shadow:0 0 0 3px #ffd24a;animation:pulse 1.4s ease-in-out infinite;margin:4px 0 12px}
-.tbtns{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
-.hs{background:#12224a;border:3px solid #ffd24a;width:min(340px,100%);padding:10px 10px 8px;box-sizing:border-box;margin-bottom:10px}
+#playBtn{font-size:16px;padding:16px 26px;background:#2e8b57;border-bottom:5px solid #1a5434;box-shadow:0 0 0 3px #ffd24a;animation:pulse 1.4s ease-in-out infinite;margin:4px 0 12px}
+.tbtns{display:flex;flex-direction:column;gap:8px;align-items:stretch;margin-bottom:0}
+.spacer{flex:1;min-height:150px}
+.hrow{display:flex;align-items:flex-end;justify-content:center;gap:14px;margin-bottom:10px}
+.hcol{display:flex;flex-direction:column;align-items:stretch;padding-bottom:6px}
+.hcol #playBtn{margin:0 0 10px}
+.hs{background:rgba(18,34,74,.94);border:3px solid #ffd24a;width:min(340px,100%);padding:10px 10px 8px;box-sizing:border-box;margin-bottom:10px}
 .hs h3{margin:0 0 8px;font-size:10px;color:#ffd24a;font-weight:normal}
 .hs table{width:100%;border-collapse:collapse;font-size:8px}
 .hs td{padding:4px 2px;text-align:left}.hs td:nth-child(n+3){text-align:right}
 .hs tr:nth-child(1) td{color:#ffd24a}.hs tr.me td{color:#8dff8d}
 .hs .empty{color:#9ab;text-align:center;padding:6px 0}
-.foot{margin-top:auto;padding-top:10px;font-size:7px;line-height:2;color:#bfd0ff}
+.foot{margin-top:auto;padding-top:10px;font-size:7px;line-height:2;color:#fff;text-shadow:0 1px 0 #0b1530,0 0 6px #0b1530}
 .foot a{color:#ffd24a}
 .foot .p30{display:inline-block;margin-top:6px}
 .foot .p30 img{height:40px;width:auto;display:block}
@@ -82,11 +86,10 @@ button.g{background:#2e8b57;border-bottom-color:#1a5434}
   <canvas id="tSnow"></canvas>
   <div class="logo"><span class="l1">SANTA</span><span class="l2">PUTT</span></div>
   <div class="tag">9 HOLES OF CHRISTMAS MINI GOLF</div>
-  <img id="mascot" src="mascot.png" alt="Santa swinging a candy-cane putter">
-  <div id="cast"></div>
-  <div class="ledge"></div>
-  <button id="playBtn" onclick="startGame()">PLAY</button>
-  <div class="tbtns"><button onclick="sfx.click();showHow()">HOW TO PLAY</button><button id="mb2" onclick="toggleMute()">SND ON</button></div>
+  <div class="spacer"></div>
+  <div class="hrow"><img id="mascot" src="mascot.png" alt="Santa swinging a candy-cane putter">
+    <div class="hcol"><button id="playBtn" onclick="startGame()">PLAY</button>
+    <div class="tbtns"><button onclick="sfx.click();showHow()">HOW TO PLAY</button><button id="mb2" onclick="toggleMute()">SND ON</button></div></div></div>
   <div class="hs"><h3>&#9733; TOP 5 PUTTERS &#9733;</h3><table id="homeScores"><tr><td class="empty">LOADING...</td></tr></table></div>
   <div class="foot">
     <div>Another <a href="https://malgordon.com" target="_blank" rel="noopener">Mal Gordon</a> creation</div>
@@ -513,7 +516,7 @@ function spriteCanvas(map,sc){
   c.style.width=w*sc+'px';c.style.height=h*sc+'px';c.className='ch';return c;
 }
 function buildCast(){
-  const sc=Math.max(2,Math.min(4,Math.floor(innerWidth/120))),el=document.getElementById('cast');el.innerHTML='';
+  const el=document.getElementById('cast');if(!el)return;const sc=3;el.innerHTML='';
   ['elf','gift','deer','snowman'].forEach(k=>el.appendChild(spriteCanvas(SPR[k],sc)));
 }
 const tsn=document.getElementById('tSnow'),tsg=tsn.getContext('2d'),flakes=[];
