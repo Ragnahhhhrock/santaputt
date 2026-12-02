@@ -45,7 +45,7 @@ button.g{background:#2e8b57;border-bottom-color:#1a5434}
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const S=0.1,MAXS=8,BR=3;
+const S=0.1,MAXS=8,BR=3,TAU=Math.PI*2,K=300;
 const cv=document.getElementById('c');
 
 /* ---------- levels (physics in 'px' units; 1px = 0.1 world units; x->x, y->z) ---------- */
@@ -54,9 +54,15 @@ const LEVELS=[
  {name:'Snowman Alley',par:3,tee:[30,262],hole:[150,45],bumpers:[{x:70,y:195,r:8,t:'snowman'},{x:115,y:140,r:8,t:'snowman'},{x:60,y:85,r:8,t:'snowman'}],patrols:[{x0:30,x1:150,y:225,r:6,speed:1.1,phase:0}]},
  {name:'Ice Rink',par:3,tee:[90,265],hole:[90,40],walls:[[8,165,70,6],[102,205,70,6]],ice:[[8,100,164,120]],spinners:[{x:90,y:132,len:60,th:4,speed:-1.1,phase:1}]},
  {name:'Present Maze',par:5,tee:[40,265],hole:[90,40],walls:[[8,205,110,8],[62,140,110,8],[8,75,110,8]],gates:[{x:118,y:205,w:54,h:8,period:5,duty:0.5,phase:0},{x:118,y:75,w:54,h:8,period:5,duty:0.5,phase:2.5}]},
- {name:"Santa's Sleigh",par:3,tee:[90,265],hole:[90,40],bumpers:[{x:90,y:105,r:10,t:'tree'}],snow:[[50,28,80,34]],sleigh:{y:175,w:30,h:10,speed:0.9}}
+ {name:"Santa's Sleigh",par:3,tee:[90,265],hole:[90,40],bumpers:[{x:90,y:105,r:10,t:'tree'}],snow:[[50,28,80,34]],sleigh:{y:175,w:30,h:10,speed:0.9}},
+ /* terrain holes: arcs=curved walls (a0..a1 radians, y-down), mounds=round hills, ridges=humps to roll over,
+    ramps=tilted slopes (dir = way UP the ramp) leading to decks=raised platforms */
+ {name:'Candy Curve',par:3,tee:[90,268],hole:[90,48],arcs:[{x:90,y:165,r:58,th:6,a0:Math.PI,a1:TAU},{x:90,y:48,r:26,th:5,a0:Math.PI,a1:TAU}]},
+ {name:'Snowdrift Hills',par:3,tee:[90,268],hole:[90,40],ridges:[{x:8,y:215,w:164,h:30,axis:'y',rise:0.5}],mounds:[{x:50,y:160,r:32,rise:0.8},{x:130,y:120,r:32,rise:0.8},{x:70,y:70,r:22,rise:0.6}]},
+ {name:'Rooftop Ramp',par:3,tee:[90,268],hole:[90,45],decks:[{x:30,y:8,w:120,h:70,rise:0.8}],ramps:[{x:60,y:78,w:60,h:70,dir:'n',rise:0.8}],walls:[[26,8,4,72],[150,8,4,72],[26,76,34,4],[120,76,34,4],[56,78,4,72],[120,78,4,72]],bumpers:[{x:58,y:38,r:8,t:'snowman'},{x:122,y:38,r:8,t:'snowman'}]},
+ {name:'Wreath Roll',par:3,tee:[90,268],hole:[90,115],arcs:[{x:90,y:115,r:46,th:7,a0:0.2*Math.PI,a1:1.8*Math.PI}],mounds:[{x:50,y:195,r:30,rise:0.8}]}
 ];
-LEVELS.forEach(l=>{l.walls=l.walls||[];l.spinners=l.spinners||[];l.patrols=l.patrols||[];l.gates=l.gates||[];l.bumpers=l.bumpers||[];l.ice=l.ice||[];l.snow=l.snow||[];});
+LEVELS.forEach(l=>{l.arcs=l.arcs||[];l.mounds=l.mounds||[];l.ridges=l.ridges||[];l.ramps=l.ramps||[];l.decks=l.decks||[];l.walls=l.walls||[];l.spinners=l.spinners||[];l.patrols=l.patrols||[];l.gates=l.gates||[];l.bumpers=l.bumpers||[];l.ice=l.ice||[];l.snow=l.snow||[];});
 const BORDER=[[2,2,176,6],[2,292,176,6],[2,2,6,296],[172,2,6,296]];
 
 /* ---------- state ---------- */
@@ -198,6 +204,53 @@ function addGarland(g){
   pts.forEach(p=>{const m=new THREE.Mesh(geo,mats[Math.floor((p[0]+p[1])/0.9)%4]);m.position.set(p[0],0.98,p[1]);g.add(m);});
   animFns.push(t=>{mats.forEach((m,k)=>{m.color.setHex(cols[k]);if(((Math.floor(t*2.5)+k)%2)!==0)m.color.multiplyScalar(0.2);});});
 }
+/* terrain meshes */
+const MAT_WOOD=M(0xc98a3f),MAT_SNOW=M(0xa9c4e0),MAT_DECK=M(0x2d7a4b),MAT_RAMP=M(0x3a8f5c);
+function arcMeshes(a){
+  const ms=[],ro=(a.r+a.th/2)*S,ri=(a.r-a.th/2)*S,ht=0.9,sw=a.a1-a.a0,n=Math.max(2,Math.round(sw*a.r*S/0.8));
+  for(let i=0;i<n;i++){
+    const s0=a.a0+sw*i/n,s1=a.a0+sw*(i+1)/n,sh=new THREE.Shape();
+    sh.absarc(0,0,ro,s0,s1,false);sh.absarc(0,0,ri,s1,s0,true);sh.closePath();
+    const geo=new THREE.ExtrudeGeometry(sh,{depth:ht,bevelEnabled:false,curveSegments:Math.max(2,Math.ceil((s1-s0)/0.1))});
+    geo.rotateX(Math.PI/2);
+    const m=new THREE.Mesh(geo,i%2?MAT.white:MAT.red);m.position.set(a.x*S,ht,a.y*S);m.castShadow=m.receiveShadow=true;ms.push(m);
+  }
+  [a.a0,a.a1].forEach(e=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(a.th/2*S,a.th/2*S,ht+0.05,8),MAT.gold);c.position.set((a.x+a.r*Math.cos(e))*S,ht/2,(a.y+a.r*Math.sin(e))*S);c.castShadow=true;ms.push(c);});
+  return ms;
+}
+function deckMesh(d){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(d.w*S,d.rise,d.h*S),MAT_DECK);
+  m.position.set((d.x+d.w/2)*S,d.rise/2,(d.y+d.h/2)*S);m.castShadow=m.receiveShadow=true;return m;
+}
+function chevTex(dir){
+  const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');
+  g.translate(16,16);g.rotate({n:0,e:Math.PI/2,s:Math.PI,w:-Math.PI/2}[dir]);
+  g.strokeStyle='#ffd24a';g.lineWidth=4;g.beginPath();g.moveTo(-10,6);g.lineTo(0,-4);g.lineTo(10,6);g.stroke();
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;return t;
+}
+function rampMesh(r){
+  const g=new THREE.Group(),w=r.w*S,h=r.h*S,geo=new THREE.BoxGeometry(w,1,h),p=geo.attributes.position;
+  for(let i=0;i<p.count;i++){const x=p.getX(i)/w+0.5,z=p.getZ(i)/h+0.5,t={n:1-z,s:z,e:x,w:1-x}[r.dir];p.setY(i,p.getY(i)>0?r.rise*t:-0.05);}
+  geo.computeVertexNormals();
+  const m=new THREE.Mesh(geo,MAT_RAMP);m.castShadow=m.receiveShadow=true;g.add(m);
+  const og=new THREE.PlaneGeometry(w,h,1,1);og.rotateX(-Math.PI/2);const q=og.attributes.position;
+  for(let i=0;i<q.count;i++){const x=q.getX(i)/w+0.5,z=q.getZ(i)/h+0.5;q.setY(i,r.rise*{n:1-z,s:z,e:x,w:1-x}[r.dir]+0.02);}
+  const ad={n:'s',s:'n',e:'w',w:'e'}[r.dir],tex=chevTex(ad);tex.repeat.set(w/1.6,h/1.6);
+  g.add(new THREE.Mesh(og,new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false})));
+  const mv={n:[0,1],s:[0,-1],e:[1,0],w:[-1,0]}[ad];
+  animFns.push(t=>{tex.offset.set(-mv[0]*t*0.6,-mv[1]*t*0.6);});
+  g.position.set((r.x+r.w/2)*S,0,(r.y+r.h/2)*S);return g;
+}
+function ridgeMesh(r){
+  const X=r.axis==='x',w=r.w*S,h=r.h*S,geo=new THREE.BoxGeometry(w,1,h,X?24:1,1,X?1:24),p=geo.attributes.position;
+  for(let i=0;i<p.count;i++){const t=X?p.getX(i)/w+0.5:p.getZ(i)/h+0.5;p.setY(i,p.getY(i)>0?r.rise*Math.sin(Math.PI*t):-0.05);}
+  geo.computeVertexNormals();
+  const m=new THREE.Mesh(geo,MAT_WOOD);m.position.set((r.x+r.w/2)*S,0,(r.y+r.h/2)*S);m.castShadow=m.receiveShadow=true;return m;
+}
+function moundMesh(o){
+  const pts=[];for(let i=0;i<=16;i++)pts.push(new THREE.Vector2(i/16*o.r*S,o.rise*(0.5+0.5*Math.cos(Math.PI*i/16))));pts.push(new THREE.Vector2(o.r*S,-0.05));pts.reverse();
+  const m=new THREE.Mesh(new THREE.LatheGeometry(pts,18),MAT_SNOW);m.position.set(o.x*S,0,o.y*S);m.castShadow=m.receiveShadow=true;return m;
+}
 /* dynamic scene objects */
 let levelGroup=null,sleighObj=null,flagObj=null;
 const ballMesh=new THREE.Mesh(new THREE.SphereGeometry(0.3,16,12),MAT.ball);ballMesh.castShadow=true;scene.add(ballMesh);
@@ -216,20 +269,25 @@ function buildLevel(){
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(16.4,28.4),new THREE.MeshStandardMaterial({map:floorTex(),roughness:1}));
   fl.rotation.x=-Math.PI/2;fl.position.set(9,0,15);fl.receiveShadow=true;g.add(fl);
   const tee=new THREE.Mesh(new THREE.CircleGeometry(0.55,16),new THREE.MeshBasicMaterial({color:0x1c5e3a}));
-  tee.rotation.x=-Math.PI/2;tee.position.set(LV.tee[0]*S,0.012,LV.tee[1]*S);g.add(tee);
-  const hx=LV.hole[0]*S,hz=LV.hole[1]*S;
-  const ring=new THREE.Mesh(new THREE.CircleGeometry(0.68,20),new THREE.MeshBasicMaterial({color:0x143b27}));ring.rotation.x=-Math.PI/2;ring.position.set(hx,0.014,hz);g.add(ring);
-  const hole=new THREE.Mesh(new THREE.CircleGeometry(0.52,20),new THREE.MeshBasicMaterial({color:0x000000}));hole.rotation.x=-Math.PI/2;hole.position.set(hx,0.02,hz);g.add(hole);
-  flagObj=new THREE.Group();flagObj.position.set(hx+0.6,0,hz);
+  tee.rotation.x=-Math.PI/2;tee.position.set(LV.tee[0]*S,0.012+heightAt(LV.tee[0],LV.tee[1]),LV.tee[1]*S);g.add(tee);
+  const hx=LV.hole[0]*S,hz=LV.hole[1]*S,hh=heightAt(LV.hole[0],LV.hole[1]);
+  const ring=new THREE.Mesh(new THREE.CircleGeometry(0.68,20),new THREE.MeshBasicMaterial({color:0x143b27}));ring.rotation.x=-Math.PI/2;ring.position.set(hx,hh+0.014,hz);g.add(ring);
+  const hole=new THREE.Mesh(new THREE.CircleGeometry(0.52,20),new THREE.MeshBasicMaterial({color:0x000000}));hole.rotation.x=-Math.PI/2;hole.position.set(hx,hh+0.02,hz);g.add(hole);
+  flagObj=new THREE.Group();flagObj.position.set(hx+0.6,hh,hz);
   add(flagObj,new THREE.CylinderGeometry(0.03,0.03,1.8,6),MAT.white,0,0.9,0);
   add(flagObj,new THREE.BoxGeometry(0.7,0.4,0.04),MAT.red,0.35,1.55,0);
   g.add(flagObj);
   LV.walls.forEach(w=>g.add(caneBox(w[0],w[1],w[2],w[3],0.9)));
   BORDER.forEach(w=>g.add(caneBox(w[0],w[1],w[2],w[3],0.9)));
+  LV.arcs.forEach(a=>arcMeshes(a).forEach(m=>g.add(m)));
+  LV.decks.forEach(d=>g.add(deckMesh(d)));
+  LV.ramps.forEach(r=>g.add(rampMesh(r)));
+  LV.ridges.forEach(r=>g.add(ridgeMesh(r)));
+  LV.mounds.forEach(o=>g.add(moundMesh(o)));
   LV.bumpers.forEach((o,i)=>{
-    if(o.t==='tree'){const tr=tree(o.x*S,o.y*S);g.add(tr);const st=tr.userData.star,orn=tr.userData.orn;
+    if(o.t==='tree'){const tr=tree(o.x*S,o.y*S);tr.position.y=heightAt(o.x,o.y);g.add(tr);const st=tr.userData.star,orn=tr.userData.orn;
       animFns.push(t=>{st.rotation.y=t*2;st.scale.setScalar(1+0.18*Math.sin(t*4));orn.forEach((q,j)=>q.m.color.setHex(Math.sin(t*3+j*1.7)>-0.2?q.hex:0x333333));});}
-    else{const sm=snowman(o.x*S,o.y*S);g.add(sm);animFns.push(t=>{sm.rotation.z=Math.sin(t*1.6+i*2)*0.05;sm.scale.y=1+0.02*Math.sin(t*3+i);});}
+    else{const sm=snowman(o.x*S,o.y*S);sm.position.y=heightAt(o.x,o.y);g.add(sm);animFns.push(t=>{sm.rotation.z=Math.sin(t*1.6+i*2)*0.05;sm.scale.y=1+0.02*Math.sin(t*3+i);});}
   });
   dyn.spin.forEach(q=>{q.mesh=spinnerMesh(q);g.add(q.mesh);});
   dyn.pat.forEach(q=>{q.mesh=nutcrackerMesh();g.add(q.mesh);});
@@ -341,6 +399,33 @@ function rectHit(r,rvx,rvy){
   const vn=(b.vx-rvx)*nx+(b.vy-rvy)*ny;
   if(vn<0){b.vx-=1.75*vn*nx;b.vy-=1.75*vn*ny;bounceSound(vn);}
 }
+/* terrain: height + slope acceleration (px/s^2) for ramps, ridges and mounds */
+function inR(r,x,y){return x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h;}
+function rampT(r,x,y){return {n:1-(y-r.y)/r.h,s:(y-r.y)/r.h,e:(x-r.x)/r.w,w:1-(x-r.x)/r.w}[r.dir];}
+function heightAt(x,y){let h=0;
+  for(const d of LV.decks)if(inR(d,x,y))h=Math.max(h,d.rise);
+  for(const r of LV.ramps)if(inR(r,x,y))h=Math.max(h,r.rise*rampT(r,x,y));
+  for(const r of LV.ridges)if(inR(r,x,y))h=Math.max(h,r.rise*Math.sin(Math.PI*(r.axis==='x'?(x-r.x)/r.w:(y-r.y)/r.h)));
+  for(const m of LV.mounds){const d=Math.hypot(x-m.x,y-m.y);if(d<m.r)h=Math.max(h,m.rise*(0.5+0.5*Math.cos(Math.PI*d/m.r)));}
+  return h;}
+const DOWNHILL={n:[0,1],s:[0,-1],e:[-1,0],w:[1,0]};
+function terrain(x,y){let ax=0,ay=0;
+  for(const r of LV.ramps)if(inR(r,x,y)){const len=(r.dir==='n'||r.dir==='s')?r.h:r.w,g=K*r.rise/(len*S),dv=DOWNHILL[r.dir];ax+=dv[0]*g;ay+=dv[1]*g;}
+  for(const r of LV.ridges)if(inR(r,x,y)){const X=r.axis==='x',t=X?(x-r.x)/r.w:(y-r.y)/r.h,L=(X?r.w:r.h)*S,a=-K*r.rise*Math.PI/L*Math.cos(Math.PI*t);if(X)ax+=a;else ay+=a;}
+  for(const m of LV.mounds){const dx=x-m.x,dy=y-m.y,d=Math.hypot(dx,dy);if(d>0&&d<m.r){const a=K*m.rise*0.5*Math.sin(Math.PI*d/m.r)*Math.PI/(m.r*S);ax+=a*dx/d;ay+=a*dy/d;}}
+  return [ax,ay];}
+function arcHit(a){
+  const b=ball,dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),ri=a.r-a.th/2,ro=a.r+a.th/2;
+  if(d>0&&d>ri-BR&&d<ro+BR){
+    const rel=(((Math.atan2(dy,dx)-a.a0)%TAU)+TAU)%TAU;
+    if(rel<=a.a1-a.a0){
+      const out=d>=a.r,nx=(out?1:-1)*dx/d,ny=(out?1:-1)*dy/d,pen=out?ro+BR-d:d-(ri-BR);
+      b.x+=nx*pen;b.y+=ny*pen;const vn=b.vx*nx+b.vy*ny;
+      if(vn<0){b.vx-=1.75*vn*nx;b.vy-=1.75*vn*ny;bounceSound(vn);}
+    }
+  }
+  [a.a0,a.a1].forEach(e=>circHit({x:a.x+a.r*Math.cos(e),y:a.y+a.r*Math.sin(e),r:a.th/2}));
+}
 function initDyn(){gt=0;
   dyn.spin=LV.spinners.map(s=>Object.assign({},s,{a:s.phase||0,mesh:null}));
   dyn.pat=LV.patrols.map(p=>Object.assign({},p,{x:p.x0,vx:0,dir:Math.PI/2,mesh:null}));
@@ -378,16 +463,18 @@ function physics(dt){
   stepDyn(dt);
   const b=ball;
   b.x+=b.vx*dt;b.y+=b.vy*dt;
+  const ta=terrain(b.x,b.y);b.vx+=ta[0]*dt;b.vy+=ta[1]*dt;
   let k=1.7;if(inRects(LV.ice,b))k=0.5;else if(inRects(LV.snow,b))k=5;
   const f=Math.exp(-k*dt);b.vx*=f;b.vy*=f;
   for(const w of walls)rectHit(w,0,0);
   if(sl)rectHit([sl.x,sl.y,sl.w,sl.h],sl.vx,0);
   for(const o of LV.bumpers)circHit(o);
+  LV.arcs.forEach(arcHit);
   dyn.spin.forEach(spinHit);dyn.pat.forEach(p=>circHit(p,p.vx));dyn.gate.forEach(q=>{if(q.k>0.6)rectHit([q.x,q.y,q.w,q.h],0,0);});
   const hx=LV.hole[0]-b.x,hy=LV.hole[1]-b.y,d=Math.hypot(hx,hy),sp=Math.hypot(b.vx,b.vy);
   if(d<4.5&&sp<160){state='sink';sinkT=0;return;}
   if(d<7&&sp<100&&d>0){b.vx+=hx/d*120*dt;b.vy+=hy/d*120*dt;}
-  else if(sp<8){
+  else if(sp<8&&Math.hypot(ta[0],ta[1])<14){
     b.vx=b.vy=0;
     if(state==='roll'){state='aim';if(strokes>=MAXS)finishHole(false);}
   }
@@ -405,14 +492,14 @@ function update3D(dt){
   if(flagObj)flagObj.rotation.y=Math.sin(tAll*3)*0.15;
   const hx=LV.hole[0]*S,hz=LV.hole[1]*S;
   if(state==='sink'){const p=Math.min(1,sinkT/0.45);ballMesh.visible=true;
-    ballMesh.position.set(ball.x*S+(hx-ball.x*S)*p,0.3-0.5*p,ball.y*S+(hz-ball.y*S)*p);ballMesh.scale.setScalar(1-0.5*p);}
-  else{ballMesh.visible=!(state==='done'&&sunk);ballMesh.scale.setScalar(1);ballMesh.position.set(ball.x*S,0.3,ball.y*S);}
+    ballMesh.position.set(ball.x*S+(hx-ball.x*S)*p,heightAt(LV.hole[0],LV.hole[1])+0.3-0.5*p,ball.y*S+(hz-ball.y*S)*p);ballMesh.scale.setScalar(1-0.5*p);}
+  else{ballMesh.visible=!(state==='done'&&sunk);ballMesh.scale.setScalar(1);ballMesh.position.set(ball.x*S,0.3+heightAt(ball.x,ball.y),ball.y*S);}
   let n=0;
   if(state==='aim'&&drag){
     const a=aimVec(drag);
     if(a.len>=8){
       const col=a.pw<0.4?0x8dff8d:a.pw<0.75?0xffd24a:0xff5b5b;
-      for(let dd=8;dd<=8+a.pw*70&&n<dots.length;dd+=5,n++){dots[n].visible=true;dots[n].material.color.setHex(col);dots[n].position.set((ball.x+a.x*dd)*S,0.08,(ball.y+a.z*dd)*S);}
+      for(let dd=8;dd<=8+a.pw*70&&n<dots.length;dd+=5,n++){dots[n].visible=true;dots[n].material.color.setHex(col);dots[n].position.set((ball.x+a.x*dd)*S,0.08+heightAt(ball.x+a.x*dd,ball.y+a.z*dd),(ball.y+a.z*dd)*S);}
     }
   }
   for(let i=n;i<dots.length;i++)dots[i].visible=false;
