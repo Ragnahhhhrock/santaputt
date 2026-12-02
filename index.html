@@ -30,7 +30,7 @@ button.g{background:#2e8b57;border-bottom-color:#1a5434}
 </head>
 <body>
 <div id="app">
-  <div id="top"><span id="hHole">HOLE 1/5</span><span>PAR <b id="hPar">3</b> &nbsp; SHOTS <b id="hStr">0</b></span></div>
+  <div id="top"><span id="hHole">HOLE 1/5</span><span>PAR <b id="hPar">3</b> &nbsp; SHOTS <b id="hStr">0</b></span><span>TIME <b id="hTime">0:00</b></span></div>
   <div id="stage">
     <canvas id="c"></canvas>
     <div id="ov"><div id="card"></div></div>
@@ -45,28 +45,28 @@ button.g{background:#2e8b57;border-bottom-color:#1a5434}
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const S=0.1,MAXS=8,BR=3,TAU=Math.PI*2,K=300;
+const S=0.1,MAXS=5,BR=3,TAU=Math.PI*2,K=300;
 const cv=document.getElementById('c');
 
 /* ---------- levels (physics in 'px' units; 1px = 0.1 world units; x->x, y->z) ---------- */
 const LEVELS=[
+ /* ordered easiest -> hardest; terrain keys: arcs=curved walls (a0..a1 radians, y-down), mounds=round hills,
+    ridges=humps to roll over, ramps=tilted slopes (dir = way UP the ramp) leading to decks=raised platforms */
  {name:'Candy Cane Spin',par:2,tee:[90,262],hole:[90,45],spinners:[{x:90,y:150,len:72,th:5,speed:1.4,phase:0}]},
- {name:'Snowman Alley',par:3,tee:[30,262],hole:[150,45],bumpers:[{x:70,y:195,r:8,t:'snowman'},{x:115,y:140,r:8,t:'snowman'},{x:60,y:85,r:8,t:'snowman'}],patrols:[{x0:30,x1:150,y:225,r:6,speed:1.1,phase:0}]},
- {name:'Ice Rink',par:3,tee:[90,265],hole:[90,40],walls:[[8,165,70,6],[102,205,70,6]],ice:[[8,100,164,120]],spinners:[{x:90,y:132,len:60,th:4,speed:-1.1,phase:1}]},
- {name:'Present Maze',par:5,tee:[40,265],hole:[90,40],walls:[[8,205,110,8],[62,140,110,8],[8,75,110,8]],gates:[{x:118,y:205,w:54,h:8,period:5,duty:0.5,phase:0},{x:118,y:75,w:54,h:8,period:5,duty:0.5,phase:2.5}]},
- {name:"Santa's Sleigh",par:3,tee:[90,265],hole:[90,40],bumpers:[{x:90,y:105,r:10,t:'tree'}],snow:[[50,28,80,34]],sleigh:{y:175,w:30,h:10,speed:0.9}},
- /* terrain holes: arcs=curved walls (a0..a1 radians, y-down), mounds=round hills, ridges=humps to roll over,
-    ramps=tilted slopes (dir = way UP the ramp) leading to decks=raised platforms */
- {name:'Candy Curve',par:3,tee:[90,268],hole:[90,48],arcs:[{x:90,y:165,r:58,th:6,a0:Math.PI,a1:TAU},{x:90,y:48,r:26,th:5,a0:Math.PI,a1:TAU}]},
  {name:'Snowdrift Hills',par:3,tee:[90,268],hole:[90,40],ridges:[{x:8,y:215,w:164,h:30,axis:'y',rise:0.5}],mounds:[{x:50,y:160,r:32,rise:0.8},{x:130,y:120,r:32,rise:0.8},{x:70,y:70,r:22,rise:0.6}]},
+ {name:'Candy Curve',par:3,tee:[90,268],hole:[90,48],arcs:[{x:90,y:165,r:58,th:6,a0:Math.PI,a1:TAU},{x:90,y:48,r:26,th:5,a0:Math.PI,a1:TAU}]},
+ {name:'Snowman Alley',par:3,tee:[30,262],hole:[150,45],bumpers:[{x:70,y:195,r:8,t:'snowman'},{x:115,y:140,r:8,t:'snowman'},{x:60,y:85,r:8,t:'snowman'}],patrols:[{x0:30,x1:150,y:225,r:6,speed:1.1,phase:0}]},
+ {name:'Wreath Roll',par:3,tee:[90,268],hole:[90,115],arcs:[{x:90,y:115,r:46,th:7,a0:0.2*Math.PI,a1:1.8*Math.PI}],mounds:[{x:50,y:195,r:30,rise:0.8}]},
+ {name:'Ice Rink',par:3,tee:[90,265],hole:[90,40],walls:[[8,165,70,6],[102,205,70,6]],ice:[[8,100,164,120]],spinners:[{x:90,y:132,len:60,th:4,speed:-1.1,phase:1}]},
  {name:'Rooftop Ramp',par:3,tee:[90,268],hole:[90,45],decks:[{x:30,y:8,w:120,h:70,rise:0.8}],ramps:[{x:60,y:78,w:60,h:70,dir:'n',rise:0.8}],walls:[[26,8,4,72],[150,8,4,72],[26,76,34,4],[120,76,34,4],[56,78,4,72],[120,78,4,72]],bumpers:[{x:58,y:38,r:8,t:'snowman'},{x:122,y:38,r:8,t:'snowman'}]},
- {name:'Wreath Roll',par:3,tee:[90,268],hole:[90,115],arcs:[{x:90,y:115,r:46,th:7,a0:0.2*Math.PI,a1:1.8*Math.PI}],mounds:[{x:50,y:195,r:30,rise:0.8}]}
+ {name:"Santa's Sleigh",par:3,tee:[90,265],hole:[90,40],bumpers:[{x:90,y:105,r:10,t:'tree'}],snow:[[50,28,80,34]],sleigh:{y:175,w:30,h:10,speed:0.9}},
+ {name:'Present Maze',par:5,tee:[40,265],hole:[90,40],walls:[[8,205,110,8],[62,140,110,8],[8,75,110,8]],gates:[{x:118,y:205,w:54,h:8,period:5,duty:0.5,phase:0},{x:118,y:75,w:54,h:8,period:5,duty:0.5,phase:2.5}]}
 ];
 LEVELS.forEach(l=>{l.arcs=l.arcs||[];l.mounds=l.mounds||[];l.ridges=l.ridges||[];l.ramps=l.ramps||[];l.decks=l.decks||[];l.walls=l.walls||[];l.spinners=l.spinners||[];l.patrols=l.patrols||[];l.gates=l.gates||[];l.bumpers=l.bumpers||[];l.ice=l.ice||[];l.snow=l.snow||[];});
 const BORDER=[[2,2,176,6],[2,292,176,6],[2,2,6,296],[172,2,6,296]];
 
 /* ---------- state ---------- */
-let dyn={spin:[],pat:[],gate:[]},gt=0,animFns=[],lv=0,LV=LEVELS[0],strokes=0,scores=[],ball={x:0,y:0,vx:0,vy:0},state='title',sinkT=0,walls=[],sl=null,drag=null,tAll=0,sunk=false;
+let dyn={spin:[],pat:[],gate:[]},gt=0,animFns=[],lv=0,LV=LEVELS[0],strokes=0,scores=[],ball={x:0,y:0,vx:0,vy:0},state='title',sinkT=0,walls=[],sl=null,drag=null,tAll=0,sunk=false,autoT=null,t0=0,tEnd=0;
 
 /* ---------- audio ---------- */
 let ac=null,mute=false,lastBounce=0;
@@ -326,11 +326,12 @@ function camBasis(){
 
 /* ---------- game flow ---------- */
 function loadLevel(i,snap){
-  lv=i;LV=LEVELS[i];strokes=0;ball={x:LV.tee[0],y:LV.tee[1],vx:0,vy:0};state='aim';sinkT=0;drag=null;sunk=false;
+  clearTimeout(autoT);lv=i;LV=LEVELS[i];strokes=0;ball={x:LV.tee[0],y:LV.tee[1],vx:0,vy:0};state='aim';sinkT=0;drag=null;sunk=false;
   walls=LV.walls.concat(BORDER);
   sl=LV.sleigh?{x:8,y:LV.sleigh.y,w:LV.sleigh.w,h:LV.sleigh.h,vx:0,t:0,speed:LV.sleigh.speed}:null;
   initDyn();buildLevel();stepDyn(0);hud();hideOv();if(snap!==false)snapCam=true;
 }
+function fmtT(ms){const t=Math.floor(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
 function hud(){
   document.getElementById('hHole').textContent='HOLE '+(lv+1)+'/'+LEVELS.length;
   document.getElementById('hPar').textContent=LV.par;
@@ -339,7 +340,7 @@ function hud(){
 }
 function showOv(html){document.getElementById('card').innerHTML=html;document.getElementById('ov').style.display='flex';}
 function hideOv(){document.getElementById('ov').style.display='none';}
-function startGame(){initAudio();scores=[];loadLevel(0);}
+function startGame(){initAudio();scores=[];t0=performance.now();tEnd=0;loadLevel(0);}
 function restartHole(){if(state==='title'||state==='final')return;initAudio();loadLevel(lv,false);}
 function nextHole(){initAudio();if(lv+1>=LEVELS.length)showFinal();else loadLevel(lv+1);}
 function scoreName(s,par,ok){
@@ -352,14 +353,16 @@ function finishHole(ok){
   state='done';sunk=ok;scores[lv]=ok?strokes:MAXS;
   if(ok){tone(523,.12,'square',.06,0);tone(659,.12,'square',.06,.12);tone(784,.12,'square',.06,.24);tone(1047,.3,'square',.06,.36);}
   else tone(160,.4,'sawtooth',.05,0);
-  showOv('<h1>'+scoreName(strokes,LV.par,ok)+'</h1><p>'+LV.name+'</p><p class="big">'+scores[lv]+' shots</p><p>PAR '+LV.par+'</p><button class="g" onclick="nextHole()">'+(lv+1>=LEVELS.length?'SCORECARD':'NEXT HOLE')+'</button>');
+  const last=lv+1>=LEVELS.length;
+  showOv('<h1>'+scoreName(strokes,LV.par,ok)+'</h1><p>'+LV.name+'</p><p class="big">'+scores[lv]+' shots</p><p>PAR '+LV.par+'</p><p>'+(last?'TOTALLING UP...':'NEXT: '+LEVELS[lv+1].name)+'</p>');
+  clearTimeout(autoT);autoT=setTimeout(nextHole,ok?1500:1800);
 }
 function showFinal(){
-  state='final';let tot=0,par=0,rows='';
+  state='final';tEnd=performance.now();let tot=0,par=0,rows='';
   LEVELS.forEach((l,i)=>{tot+=scores[i];par+=l.par;rows+='<tr><td>'+(i+1)+'. '+l.name+'</td><td>'+l.par+'</td><td>'+scores[i]+'</td></tr>';});
   let best=null;try{best=parseInt(localStorage.getItem('santaPuttBest'),10);if(isNaN(best))best=null;if(best===null||tot<best){localStorage.setItem('jinglePutt3dBest',String(tot));best=tot;}}catch(e){}
   const d=tot-par;
-  showOv('<h1>MERRY CHRISTMAS!</h1><table><tr><td></td><td>PAR</td><td>YOU</td></tr>'+rows+'<tr><td><b>TOTAL</b></td><td>'+par+'</td><td>'+tot+'</td></tr></table><p class="big">'+(d===0?'EVEN PAR':d>0?'+'+d:d)+'</p>'+(best!==null?'<p>BEST: '+best+'</p>':'')+'<button class="g" onclick="startGame()">PLAY AGAIN</button>');
+  showOv('<h1>MERRY CHRISTMAS!</h1><table><tr><td></td><td>PAR</td><td>YOU</td></tr>'+rows+'<tr><td><b>TOTAL</b></td><td>'+par+'</td><td>'+tot+'</td></tr></table><p class="big">'+(d===0?'EVEN PAR':d>0?'+'+d:d)+'</p>'+(best!==null?'<p>BEST: '+best+'</p>':'')+'<p>TIME '+fmtT(tEnd-t0)+(tEnd-t0<300000?' - UNDER 5:00!':'')+'</p>'+'<button class="g" onclick="startGame()">PLAY AGAIN</button>');
 }
 function showTitle(){
   state='title';
@@ -511,6 +514,7 @@ let last=performance.now(),acc=0;
 function frame(now){
   const dt=Math.min(0.05,(now-last)/1000);last=now;tAll+=dt;
   acc+=dt;while(acc>=1/240){physics(1/240);acc-=1/240;}
+  if(t0&&state!=='title'){document.getElementById('hTime').textContent=fmtT((tEnd||performance.now())-t0);}
   update3D(dt);renderer.render(scene,camera);requestAnimationFrame(frame);
 }
 resize();loadLevel(0);showTitle();
