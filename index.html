@@ -109,7 +109,7 @@ body.intitle #hud,body.intitle #views,body.intitle #bot,body.intitle #tools{disp
   <div id="stage">
     <canvas id="c"></canvas>
     <div id="hud"><span id="hHole">HOLE 1/9</span><span>TIME <b id="hTime">0:00</b></span><span id="wind">WIND <i id="wa">&gt;</i></span><span>PAR <b id="hPar">3</b></span><span>SHOTS <b id="hStr">0</b></span></div>
-    <div id="tools"><button id="mb" onclick="toggleMute()">SND ON</button><button id="pausebtn" onclick="pauseGame()">PAUSE</button></div>
+    <div id="tools"><button id="mb" onclick="toggleMute()">MUSIC ON</button><button id="pausebtn" onclick="pauseGame()">PAUSE</button></div>
     <div id="ov"><div id="card"></div></div>
   </div>
   <div id="views">
@@ -128,7 +128,7 @@ body.intitle #hud,body.intitle #views,body.intitle #bot,body.intitle #tools{disp
   <div class="spacer"></div>
   <div class="hrow"><img id="mascot" src="mascot.png" alt="Santa swinging a candy-cane putter">
     <div class="hcol"><button id="playBtn" onclick="startGame()">PLAY</button>
-    <div class="tbtns"><button id="mb2" onclick="toggleMute()">SND ON</button></div></div></div>
+    <div class="tbtns"><button id="mb2" onclick="toggleMute()">MUSIC ON</button></div></div></div>
   <div class="hs"><h3>&#9733; TOP 5 PUTTERS &#9733;</h3><table id="homeScores"><tr><td class="empty">LOADING...</td></tr></table></div>
   <div class="foot">
     <a class="cocoa" href="https://donate.stripe.com/28E9ALgKJ3tP7t6gTaaAw0f" target="_blank" rel="noopener">&#9749; BUY ME A HOT COCOA - $5</a>
@@ -345,7 +345,7 @@ function loadPhys(i){
 }
 /*==PHYS-END==*/
 
-/* ---------- audio ---------- */
+/* ---------- audio ---------- (mute = music off only; sound effects always play) */
 let ac=null,mute=false,noiseBuf=null,master=null;
 try{mute=localStorage.getItem('santaPuttMute')==='1';}catch(e){}
 function initAudio(){
@@ -355,11 +355,11 @@ function initAudio(){
   playMusic();
 }
 /* tone(freq, dur, wave, vol, delay, slideTo) */
-function tone(f,d,type,v,when,f2){if(!ac||mute)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';const t=ac.currentTime+(when||0);
+function tone(f,d,type,v,when,f2){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';const t=ac.currentTime+(when||0);
   o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
   g.gain.setValueAtTime(v||0.05,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+0.02);}catch(e){}}
 /* noise(dur, vol, filterType, freq, delay, q) */
-function noise(d,v,ft,fq,when,q){if(!ac||mute)return;try{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+(when||0);
+function noise(d,v,ft,fq,when,q){if(!ac)return;try{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+(when||0);
   s.buffer=noiseBuf;f.type=ft||'lowpass';f.frequency.value=fq||1000;f.Q.value=q||1;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
   s.connect(f);f.connect(g);g.connect(master);s.start(t,Math.random()*0.5);s.stop(t+d+0.02);}catch(e){}}
 const sfx={
@@ -389,11 +389,11 @@ const sfx={
     for(let i=0;i<seq.length;i+=2){const f=N[seq[i]],l=+seq[i+1];tone(f,q*l*.9,'square',.035,t);tone(f/2,q*l*.9,'triangle',.04,t);if(i%4===0)this.bell(t,.018);t+=q*l;}},
   finale(){[392,523,659,784,659,784,1047].forEach((f,i)=>{tone(f,.2,'square',.045,i*.14);tone(f/2,.2,'triangle',.05,i*.14);});this.sleighBells(20,.9);}
 };
-function syncMute(){['mb','mb2'].forEach(id=>{const b=document.getElementById(id);if(b)b.textContent=mute?'SND OFF':'SND ON';});}
-function toggleMute(){mute=!mute;ev('sound_toggle',{sound:mute?'off':'on'});if(mute){if(mus)mus.pause();}else{playMusic();}try{localStorage.setItem('santaPuttMute',mute?'1':'0');}catch(e){}syncMute();if(!mute){initAudio();sfx.click();}}
+function syncMute(){['mb','mb2'].forEach(id=>{const b=document.getElementById(id);if(b)b.textContent=mute?'MUSIC OFF':'MUSIC ON';});}
+function toggleMute(){mute=!mute;ev('music_toggle',{music:mute?'off':'on'});if(mute){if(mus)mus.pause();}else{playMusic();}try{localStorage.setItem('santaPuttMute',mute?'1':'0');}catch(e){}syncMute();if(!mute){initAudio();sfx.click();}}
 
 
-/* ---------- background music playlist (starts on first tap; the SND button controls it) ---------- */
+/* ---------- background music playlist (starts on first tap; the MUSIC button controls it) ---------- */
 const TRACKS=['music/track1.mp3','music/track2.mp3'];let mus=null,musI=0;
 function playMusic(){
   if(mute)return;
@@ -410,7 +410,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mus)mus
 function pauseHtml(){
   return '<h1>PAUSED</h1><div class="menu"><button class="g" onclick="sfx.click();resumeGame()">RESUME</button>'
     +'<button onclick="sfx.click();resumeGame();restartHole()">RESTART HOLE</button>'
-    +'<button onclick="toggleMute();showOv(pauseHtml())">'+(mute?'SOUND OFF':'SOUND ON')+'</button>'
+    +'<button onclick="toggleMute();showOv(pauseHtml())">'+(mute?'MUSIC OFF':'MUSIC ON')+'</button>'
     +'<button onclick="sfx.click();quitToHome()">QUIT TO HOME</button></div>';
 }
 function pauseGame(){
