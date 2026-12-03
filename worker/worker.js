@@ -4,7 +4,7 @@
 // Lower strokes wins; ties broken by faster time.
 
 const ORIGINS = ['https://santaputt.com', 'https://www.santaputt.com'];
-const HOLES = 9, MAX_SHOTS = 5;
+const HOLES = 9, MAX_SHOTS = 10;
 const MIN_MS = 15000, MAX_MS = 3 * 3600 * 1000;
 const MAX_SUBMITS_PER_HOUR = 15;
 const BLOCKED = /(fuck|shit|cunt|nigg|fag|bitch|dick|cock|pussy|slut|whore|rape|nazi|hitler)/i;
