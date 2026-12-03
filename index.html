@@ -5,6 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Santa Putt 3D</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<!-- Google Analytics 4: set GA_ID to your measurement ID (G-XXXXXXXXXX) -->
+<script>
+var GA_ID='G-XXXXXXXXXX';
+window.dataLayer=window.dataLayer||[];
+function gtag(){dataLayer.push(arguments);}
+if(/^G-[A-Z0-9]{6,}$/.test(GA_ID)&&GA_ID!=='G-XXXXXXXXXX'){
+  var gs=document.createElement('script');gs.async=true;gs.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(gs);
+  gtag('js',new Date());gtag('config',GA_ID);
+}
+// One GA4 event on every menu/button tap (incl. dynamically built overlay buttons)
+document.addEventListener('click',function(e){
+  var el=e.target&&e.target.closest&&e.target.closest('button,a');
+  if(!el)return;
+  var name=(el.getAttribute('data-v')?'view_'+el.getAttribute('data-v'):(el.textContent||'').trim()).toLowerCase().replace(/\s+/g,'_').slice(0,40)||'unknown';
+  var hole;try{hole=(typeof lv==='number')?lv+1:undefined;}catch(_){}
+  try{gtag('event','menu_tap',{button_name:name,hole:hole});}catch(_){}
+},true);
+</script>
 <style>
 html,body{margin:0;height:100%;background:#0b1530;color:#fff;font-family:'Press Start 2P',monospace;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #app{display:flex;flex-direction:column;height:100%;height:100dvh}
