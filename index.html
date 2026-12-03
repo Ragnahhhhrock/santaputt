@@ -255,9 +255,20 @@ function loadPhys(i){
 
 /* ---------- audio ---------- */
 let ac=null,mute=false;
-function initAudio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(ac&&ac.state==='suspended'){try{ac.resume();}catch(e){}}}
+const TRACKS=['music/track1.mp3','music/track2.mp3'];let mus=null,musI=0;
+function playMusic(){
+  if(mute)return;
+  try{
+    if(!mus){mus=new Audio();mus.preload='auto';mus.volume=0.5;mus.setAttribute('playsinline','');
+      mus.addEventListener('ended',()=>{musI=(musI+1)%TRACKS.length;mus.src=TRACKS[musI];playMusic();});
+      mus.src=TRACKS[musI];}
+    if(mus.paused){const p=mus.play();if(p&&p.catch)p.catch(()=>{});}
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(!mus)return;if(document.hidden)mus.pause();else playMusic();});
+function initAudio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(ac&&ac.state==='suspended'){try{ac.resume();}catch(e){}}playMusic();}
 function tone(f,d,type,v,when){if(!ac||mute)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.value=f;const t=ac.currentTime+(when||0);g.gain.setValueAtTime(v||0.05,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d);}catch(e){}}
-function toggleMute(){mute=!mute;document.getElementById('mb').textContent=mute?'SND OFF':'SND ON';}
+function toggleMute(){mute=!mute;document.getElementById('mb').textContent=mute?'SND OFF':'SND ON';if(mute){if(mus)mus.pause();}else{initAudio();}}
 
 /* ---------- three.js setup ---------- */
 const cv=document.getElementById('c');
