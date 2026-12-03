@@ -15,7 +15,7 @@ html,body{margin:0;height:100%;background:#0b1530;color:#fff;font-family:'Press 
 #views button.on{background:#ffd24a;color:#222;border-bottom-color:#a8851d}
 #stage{flex:1;min-height:0;position:relative;overflow:hidden}
 canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none}
-button{font-family:inherit;font-size:8px;background:#c0272d;color:#fff;border:0;border-bottom:3px solid #6e1015;padding:8px 10px;cursor:pointer}
+button{font-family:inherit;font-size:8px;background:#c0272d;color:#fff;border:0;border-bottom:3px solid #6e1015;padding:8px 14px;border-radius:999px;cursor:pointer}
 button:active{transform:translateY(2px)}
 button.g{background:#2e8b57;border-bottom-color:#1a5434}
 #ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,10,30,.8);z-index:5;padding:14px;box-sizing:border-box}
@@ -43,7 +43,7 @@ button.g{background:#2e8b57;border-bottom-color:#1a5434}
     <button data-v="follow" class="on" onclick="setView('follow')">3 FOLLOW</button>
     <button data-v="corner" onclick="setView('corner')">4 CORNER</button>
   </div>
-  <div id="bot"><b id="hName"></b><span><button onclick="restartHole()">RESTART</button> <button id="pb" onclick="togglePix()">PIXEL ON</button> <button id="mb" onclick="toggleMute()">SND ON</button></span></div>
+  <div id="bot"><b id="hName"></b><span><button onclick="restartHole()">RESTART</button> <button id="mb" onclick="toggleMute()">SND ON</button></span></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -277,7 +277,7 @@ scene.add(sun,sun.target);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshStandardMaterial({color:0x5f719c,roughness:1}));
 ground.rotation.x=-Math.PI/2;ground.position.y=-0.75;ground.receiveShadow=true;scene.add(ground);
 
-let pix=true;
+const pix=true;
 function resize(){
   const st=document.getElementById('stage'),w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;
   renderer.setPixelRatio(pix?0.5:Math.min(window.devicePixelRatio||1,2));
@@ -286,7 +286,6 @@ function resize(){
   cv.style.imageRendering=pix?'pixelated':'auto';
 }
 addEventListener('resize',resize);
-function togglePix(){pix=!pix;document.getElementById('pb').textContent=pix?'PIXEL ON':'PIXEL OFF';resize();}
 
 /* materials */
 const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.9,flatShading:true},o||{}));
