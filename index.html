@@ -38,7 +38,7 @@ button{font-family:inherit;font-size:8px;background:#c0272d;color:#fff;border:0;
 button:active{transform:translateY(2px)}
 button.g{background:#2e8b57;border-bottom-color:#1a5434}
 #ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,10,30,.8);z-index:5;padding:14px;box-sizing:border-box}
-#card{background:#12224a;border:3px solid #ffd24a;padding:16px;max-width:300px;width:100%;text-align:center;line-height:1.8;font-size:9px;box-sizing:border-box;max-height:100%;overflow:auto}
+#card{border-radius:18px;background:#12224a;border:3px solid #ffd24a;padding:16px;max-width:300px;width:100%;text-align:center;line-height:1.8;font-size:9px;box-sizing:border-box;max-height:100%;overflow:auto}
 #card h1{font-size:15px;color:#ffd24a;margin:0 0 10px;line-height:1.4}
 #card p{margin:8px 0}
 #card table{width:100%;font-size:8px;border-collapse:collapse;margin:10px 0}
@@ -78,7 +78,7 @@ body.intitle #top,body.intitle #views,body.intitle #bot,body.intitle #tools{disp
 .hrow{display:flex;align-items:flex-end;justify-content:center;gap:14px;margin-bottom:10px}
 .hcol{display:flex;flex-direction:column;align-items:stretch;padding-bottom:6px}
 .hcol #playBtn{margin:0 0 10px}
-.hs{background:rgba(18,34,74,.94);border:3px solid #ffd24a;width:min(340px,100%);padding:10px 10px 8px;box-sizing:border-box;margin-bottom:10px}
+.hs{border-radius:18px;background:rgba(18,34,74,.94);border:3px solid #ffd24a;width:min(340px,100%);padding:10px 10px 8px;box-sizing:border-box;margin-bottom:10px}
 .hs h3{margin:0 0 8px;font-size:10px;color:#ffd24a;font-weight:normal}
 .hs table{width:100%;border-collapse:collapse;font-size:8px}
 .hs td{padding:4px 2px;text-align:left}.hs td:nth-child(n+3){text-align:right}
@@ -86,7 +86,7 @@ body.intitle #top,body.intitle #views,body.intitle #bot,body.intitle #tools{disp
 .hs .empty{color:#9ab;text-align:center;padding:6px 0}
 .foot{margin-top:auto;padding-top:10px;font-size:7px;line-height:2;color:#fff;text-shadow:0 1px 0 #0b1530,0 0 6px #0b1530}
 .foot a{color:#ffd24a}
-.cocoa{display:inline-block;margin:10px 0 4px;padding:10px 14px;background:#7b4a2d;color:#fff;text-decoration:none;font-size:8px;border-bottom:4px solid #4a2a16;box-shadow:0 0 0 2px #ffd24a;line-height:1.6}
+.cocoa{border-radius:999px;display:inline-block;margin:10px 0 4px;padding:10px 14px;background:#7b4a2d;color:#fff;text-decoration:none;font-size:8px;border-bottom:4px solid #4a2a16;box-shadow:0 0 0 2px #ffd24a;line-height:1.6}
 .cocoa:active{transform:translateY(2px)}
 .foot .cocoa{color:#fff}
 .foot .p30{display:inline-flex;align-items:center;gap:6px;min-height:30px;margin-top:6px;max-width:100%;box-sizing:border-box;padding:3px 12px 3px 5px;background:#16234F;color:#F2F5FA;border:2px solid #F2F5FA;border-radius:999px;box-shadow:3px 3px 0 0 #050A1F;text-decoration:none;text-shadow:none;font-size:7px;font-weight:700;line-height:1.2;text-align:left}
@@ -94,7 +94,7 @@ body.intitle #top,body.intitle #views,body.intitle #bot,body.intitle #tools{disp
 .foot .p30 img{height:22px;width:22px;object-fit:contain;image-rendering:pixelated;display:block;flex:none}
 .foot .p30 span{white-space:nowrap}
 #card .foot .p30{min-height:26px}#card .foot .p30 img{height:18px;width:18px}
-#card input{font-family:inherit;font-size:10px;width:100%;box-sizing:border-box;padding:8px;margin:6px 0;border:3px solid #ffd24a;background:#0b1530;color:#fff;text-transform:uppercase;text-align:center}
+#card input{border-radius:999px;font-family:inherit;font-size:10px;width:100%;box-sizing:border-box;padding:8px;margin:6px 0;border:3px solid #ffd24a;background:#0b1530;color:#fff;text-transform:uppercase;text-align:center}
 #card .msg{color:#8dff8d;min-height:12px}
 #tools{position:absolute;top:6px;right:6px;z-index:4;display:flex;gap:6px}
 #tools button{background:rgba(18,34,74,.88);border:2px solid #ffd24a;border-bottom-width:4px;padding:10px 14px;font-size:8px}
@@ -126,7 +126,7 @@ body.intitle #top,body.intitle #views,body.intitle #bot,body.intitle #tools{disp
   <div class="spacer"></div>
   <div class="hrow"><img id="mascot" src="mascot.png" alt="Santa swinging a candy-cane putter">
     <div class="hcol"><button id="playBtn" onclick="startGame()">PLAY</button>
-    <div class="tbtns"><button onclick="sfx.click();showHow()">HOW TO PLAY</button><button id="mb2" onclick="toggleMute()">SND ON</button></div></div></div>
+    <div class="tbtns"><button id="mb2" onclick="toggleMute()">SND ON</button></div></div></div>
   <div class="hs"><h3>&#9733; TOP 5 PUTTERS &#9733;</h3><table id="homeScores"><tr><td class="empty">LOADING...</td></tr></table></div>
   <div class="foot">
     <a class="cocoa" href="https://donate.stripe.com/28E9ALgKJ3tP7t6gTaaAw0f" target="_blank" rel="noopener">&#9749; BUY ME A HOT COCOA - $5</a>
