@@ -285,7 +285,24 @@ function pitHit(){
     if(b.x>p[0]&&b.x<p[0]+p[2]&&b.y>p[1]&&b.y<p[1]+p[3]){if(Math.min(p[2],p[3])<=12&&sp>220)continue;return true;}}
   return false;
 }
-function endFall(){const b=ball;strokes++;b.x=b.px;b.y=b.py;b.lv=b.plv;b.h=b.ph;b.vx=b.vy=0;b.ramp=null;hud();if(strokes>=MAXS)finishHole(false);else state='aim';}
+/* safe respawn: never drop the ball back in water. Land or a moving bridge (at its current position) only */
+function safeSpot(x,y,lv){
+  const m=BR+1.5;
+  const ok=(px,py)=>{
+    if(px<BR||py<BR||px>LV.W-BR||py>LV.H-BR)return false;
+    const onBri=dyn.bri.some(q=>lv===0&&px>q.x+2&&px<q.x+q.w-2&&py>q.y+2&&py<q.y+q.h-2);
+    if(!onBri)for(const p of LV.pits){if((p[5]||0)!==lv)continue;if(px>p[0]-m&&px<p[0]+p[2]+m&&py>p[1]-m&&py<p[1]+p[3]+m)return false;}
+    const t={x:px,y:py,lv:lv};
+    for(const w of walls){if(!wl(w,t))continue;const cx=Math.max(w[0],Math.min(px,w[0]+w[2])),cy=Math.max(w[1],Math.min(py,w[1]+w[3]));if((px-cx)*(px-cx)+(py-cy)*(py-cy)<BR*BR)return false;}
+    for(const o of LV.bumpers){if((o.lv||0)===lv&&Math.hypot(px-o.x,py-o.y)<o.r+BR)return false;}
+    return true;
+  };
+  if(ok(x,y))return{x:x,y:y};
+  for(let r=2;r<=260;r+=2){const n=Math.max(12,Math.round(r*0.6));
+    for(let i=0;i<n;i++){const a=i/n*Math.PI*2,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(ok(px,py))return{x:px,y:py};}}
+  return{x:LV.tee[0],y:LV.tee[1]};
+}
+function endFall(){const b=ball;strokes++;const sp=safeSpot(b.px,b.py,b.plv);b.x=sp.x;b.y=sp.y;b.lv=b.plv;b.h=b.ph;b.vx=b.vy=0;b.ramp=null;hud();if(strokes>=MAXS)finishHole(false);else state='aim';}
 function bounceSound(vn,kind){const n=performance.now();if(-vn>40&&n-lastBounce>60){lastBounce=n;sfx[kind||'wall'](Math.min(1,-vn/250));}}
 function rectHit(r,rvx,rvy,kind){
   const b=ball,rx=r[0],ry=r[1],rw=r[2],rh=r[3];
