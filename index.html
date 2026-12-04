@@ -124,7 +124,7 @@ body.intitle #hud,body.intitle #views,body.intitle #bot,body.intitle #tools{disp
   <div id="heroBg"></div><div id="scrim"></div>
   <canvas id="tSnow"></canvas><canvas id="tCast"></canvas>
   <div class="logo"><span class="l1">SANTA</span><span class="l2">PUTT</span></div>
-  <div class="tag">9 HOLES OF CHRISTMAS MINI GOLF</div>
+  <div class="tag">13 HOLES OF CHRISTMAS MINI GOLF</div>
   <div class="spacer"></div>
   <div class="hrow"><img id="mascot" src="mascot.png" alt="Santa swinging a candy-cane putter">
     <div class="hcol"><button id="playBtn" onclick="startGame()">PLAY</button>
@@ -197,7 +197,47 @@ const LEVELS=[
   spinners:[{x:128,y:190,len:50,th:4,speed:1.2,phase:0,wob:.4}],
   pits:[[8,300,240,36,'milk']],
   bridges:[{x0:96,y0:300,w:70,h:36,ax:80,ay:0,speed:.8,phase:1,style:'cookie'}],
-  hills:[{x:60,y:240,r:28,ht:6},{x:196,y:240,r:28,ht:6},{x:128,y:380,r:30,ht:6}]}
+  hills:[{x:60,y:240,r:28,ht:6},{x:196,y:240,r:28,ht:6},{x:128,y:380,r:30,ht:6}]},
+ {name:'Reindeer Run',par:5,W:280,H:520,tee:[148,496],hole:[148,46],wind:{a:10,ph:4},camK:1.06,camZ:-2,
+  walls:[[8,400,190,6],[98,300,190,6],[8,200,190,6],[98,110,190,6]],
+  ice:[[8,116,280,84,0.5]],
+  patrols:[{x0:24,x1:270,y:370,r:6,speed:.9,phase:0,wob:.4},{x0:24,x1:270,y:158,r:6,speed:1.1,phase:2,wob:.5}],
+  spinners:[{x:190,y:255,len:70,th:5,speed:1.3,phase:0,wob:.4}],
+  bumpers:[{x:100,y:255,r:8,t:'snowman'},{x:120,y:132,r:9,t:'tree'},{x:96,y:70,r:9,t:'tree'},{x:200,y:90,r:8,t:'snowman'}],
+  pits:[[230,345,50,45,'pond'],[190,20,60,30,'pond'],[100,430,40,10,'ditch']],
+  hills:[{x:60,y:470,r:28,ht:6},{x:230,y:80,r:24,ht:6}]},
+ {name:'Frozen Lake',par:5,W:300,H:540,tee:[60,524],hole:[250,48],wind:{a:12,ph:1},camK:1.06,camZ:-2,
+  walls:[[8,140,112,6],[196,140,112,6]],
+  gates:[{x:120,y:140,w:76,h:6,period:4,duty:.5,phase:0}],
+  ice:[[8,400,300,148,0.5]],snow:[[200,20,100,50]],
+  pits:[[8,220,300,128,'pond'],[8,150,24,64,'gutter'],[284,150,24,64,'gutter'],[220,500,40,12,'ditch']],
+  bridges:[{x0:119,y0:220,w:70,h:64,ax:110,ay:0,speed:.7,phase:0},{x0:119,y0:284,w:70,h:64,ax:110,ay:0,speed:.7,phase:Math.PI}],
+  patrols:[{x0:20,x1:296,y:375,r:6,speed:.9,phase:0,wob:.4}],
+  spinners:[{x:150,y:500,len:56,th:4,speed:1.4,phase:1,wob:.4}],
+  bumpers:[{x:150,y:95,r:10,t:'tree'},{x:215,y:88,r:8,t:'snowman'},{x:90,y:470,r:8,t:'snowman'},{x:210,y:460,r:8,t:'snowman'},{x:150,y:425,r:8,t:'snowman'}],
+  hills:[{x:70,y:70,r:28,ht:6},{x:60,y:440,r:26,ht:6}]},
+ {name:'Workshop Conveyor',par:6,W:290,H:580,tee:[50,564],hole:[80,48],camK:1.08,camZ:-2,
+  walls:[[8,430,200,6],[98,290,200,6],[8,150,200,6],[150,8,6,100]],
+  gates:[{x:8,y:290,w:90,h:6,period:4.5,duty:.45,phase:0}],
+  conveyors:[{x:8,y:500,w:290,h:34,dx:1,dy:0,a:200},{x:8,y:350,w:290,h:30,dx:-1,dy:0,a:200},{x:160,y:115,w:130,h:30,dx:-1,dy:0,a:200}],
+  movers:[{x0:105,y0:466,w:36,h:10,ax:75,ay:0,speed:1,wob:.4}],
+  spinners:[{x:80,y:220,len:60,th:5,speed:1.3,phase:0,wob:.4},{x:210,y:205,len:50,th:4,speed:-1.6,phase:1,wob:.5}],
+  patrols:[{x0:20,x1:280,y:258,r:6,speed:.9,phase:2,wob:.4}],
+  bumpers:[{x:200,y:325,r:9,t:'tree'},{x:60,y:400,r:9,t:'tree'},{x:50,y:100,r:9,t:'tree'},{x:110,y:95,r:8,t:'snowman'}],
+  pits:[[140,395,100,24,'pond'],[250,550,48,30,'ditch']],
+  hills:[{x:230,y:465,r:22,ht:6}]},
+ {name:'North Pole Summit',par:6,W:310,H:590,tee:[60,574],hole:[270,60],deckH:40,camK:1.1,camZ:-3,wind:{a:8,ph:3},
+  decks:[[8,8,310,190,true]],
+  walls:[[8,192,110,6,9],[208,192,110,6,9],[114,198,4,80,9,1],[208,198,4,80,9,1],[153,330,6,120]],
+  ramps:[{x:118,y:198,w:90,h:80,dir:'n',rise:40}],
+  ice:[[8,300,142,160,0.5]],
+  conveyors:[{x:222,y:300,w:46,h:160,dx:0,dy:-1,a:160}],
+  bumpers:[{x:80,y:100,r:10,t:'tree',lv:1},{x:190,y:50,r:10,t:'tree',lv:1},{x:190,y:360,r:9,t:'tree'},{x:170,y:572,r:8,t:'snowman'}],
+  spinners:[{x:200,y:120,len:60,th:4,speed:1.3,phase:0,wob:.4,lv:1},{x:70,y:380,len:56,th:4,speed:-1.2,phase:1,wob:.4}],
+  patrols:[{x0:165,x1:310,y:420,r:6,speed:1,phase:0,wob:.4},{x0:20,x1:300,y:548,r:6,speed:.9,phase:2,wob:.4}],
+  pits:[[8,480,310,36,'pond'],[20,320,30,12,'ditch'],[100,420,30,12,'ditch']],
+  bridges:[{x0:125,y0:480,w:80,h:36,ax:113,ay:0,speed:.7,phase:0}],
+  hills:[{x:240,y:560,r:24,ht:6}]}
 ];
 LEVELS.forEach(l=>{['walls','spinners','patrols','gates','bumpers','ice','snow','pits','conveyors','movers','bridges','hills','ramps','decks','deckRails'].forEach(k=>{l[k]=l[k]||[];});l.deckH=l.deckH||0;});
 const borderOf=L=>[[2,2,L.W+12,6,9],[2,L.H+8,L.W+12,6,9],[2,2,6,L.H+12,9],[L.W+8,2,6,L.H+12,9]];
