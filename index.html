@@ -556,24 +556,24 @@ addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'||e.key==='P'){if
 const cv=document.getElementById('c');
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x0b1530);
 scene.fog=new THREE.Fog(0x0b1530,90,260);
 const camera=new THREE.PerspectiveCamera(45,1,0.1,500);
-scene.add(new THREE.AmbientLight(0x9fb4ee,0.62));
-const sun=new THREE.DirectionalLight(0xffe6c0,0.62);
+scene.add(new THREE.HemisphereLight(0x9bb4d4,0x1b4332,0.72)); /* cool snow-blue sky fill over deep pine bounce */
+const sun=new THREE.DirectionalLight(0xffe58f,0.85); /* warm golden key light */
 sun.position.set(-6,22,10);sun.target.position.set(9,0,15);
-sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=3;
 Object.assign(sun.shadow.camera,{left:-34,right:34,top:34,bottom:-34,near:1,far:90});
 scene.add(sun,sun.target);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshStandardMaterial({color:0x5f719c,roughness:1}));
 ground.rotation.x=-Math.PI/2;ground.position.y=-0.75;ground.receiveShadow=true;scene.add(ground);
 
-const pix=true;
+const pix=false; /* smooth 3D-cartoon render (was pixelated half-res) */
 function resize(){
   const st=document.getElementById('stage'),w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;
-  renderer.setPixelRatio(pix?0.5:Math.min(window.devicePixelRatio||1,2));
+  renderer.setPixelRatio(pix?0.5:Math.min(window.devicePixelRatio||1,1.5));
   renderer.setSize(w,h,false);
   camera.aspect=w/h;camera.updateProjectionMatrix();
   cv.style.imageRendering=pix?'pixelated':'auto';
@@ -581,7 +581,7 @@ function resize(){
 addEventListener('resize',resize);
 
 /* materials */
-const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.9,flatShading:true},o||{}));
+const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.75,flatShading:false},o||{}));
 const MAT={white:M(0xffffff),red:M(0xd62839),green:M(0x1f8a4c),dgreen:M(0x1f6f3a),gold:M(0xffd24a,{emissive:0x553d00}),blue:M(0x4aa3ff),black:M(0x111111),orange:M(0xff8a1f),brown:M(0x6b4423),skin:M(0xf4c9a0),hole:M(0x050505),ball:M(0xffffff,{roughness:0.4})};
 const C_={gin:0xb8692c,gin2:0x8d4a1c,ice:0xfff8ee,red:0xd62839,grn:0x1f8a4c,dgrn:0x14683a,gold:0xffd24a,blu:0x4aa3ff,pink:0xff7eb6,org:0xff8a1f,blk:0x1a1a1a,brn:0x6b4423,skin:0xf4c9a0,wht:0xffffff};
 const GUM=[C_.red,C_.grn,C_.gold,C_.blu,C_.pink,C_.org];
@@ -590,7 +590,7 @@ const LCOL=[0xff3b3b,0x3bff6a,0xffd24a,0x4aa3ff,0xff7eb6];
 function stripeTex(){
   const c=document.createElement('canvas');c.width=32;c.height=8;const g=c.getContext('2d');
   for(let i=0;i<32;i++){g.fillStyle=(Math.floor(i/4)%2)?'#d62839':'#ffffff';g.fillRect(i,0,1,8);}
-  const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;return t;
+  const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.magFilter=t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;return t;
 }
 const STRIPE=stripeTex();
 function caneBox(x,y,w,h,ht,y0){
@@ -674,19 +674,19 @@ function floorTex(decals,clip){
   g.fillStyle='rgba(255,255,255,0.55)';
   for(let i=0;i<110;i++)g.fillRect(Math.floor(rnd()*W*sc),Math.floor(rnd()*H*sc),2,2);
   if(clip){g.globalCompositeOperation='destination-in';g.fillStyle='#000';g.beginPath();clip.forEach(r=>g.rect((r[0]-8)*sc,(r[1]-8)*sc,r[2]*sc,r[3]*sc));g.fill();g.globalCompositeOperation='source-over';}
-  const t=new THREE.CanvasTexture(c);t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;return t;
+  const t=new THREE.CanvasTexture(c);t.magFilter=t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;return t;
 }
 function snowTex(rx,ry){
   const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#eef4fc';g.fillRect(0,0,128,128);
   let s=3;const r=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};
   for(let i=0;i<280;i++){g.fillStyle=r()<0.5?'#ffffff':'#d3e0f1';g.fillRect(Math.floor(r()*128),Math.floor(r()*128),2,2);}
-  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;return t;
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.magFilter=t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;return t;
 }
 function add(g,geo,mat,x,y,z,sh){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(sh!==false)m.castShadow=true;g.add(m);return m;}
 
 /* ---------- merged-geometry builder (keeps draw calls low) ---------- */
 const UB=new THREE.BoxGeometry(1,1,1),UC=new THREE.CylinderGeometry(1,1,1,10),UCO=new THREE.ConeGeometry(1,1,10),US=new THREE.SphereGeometry(1,10,8),URP=new THREE.CylinderGeometry(1,1,1,3);
-const VMAT=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.85,flatShading:true});
+const VMAT=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.7,flatShading:false});
 function Mg(){
   const P=[],N=[],C=[],I=[];let off=0;
   const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),eu=new THREE.Euler(),sc=new THREE.Vector3(),ps=new THREE.Vector3(),v=new THREE.Vector3(),nm=new THREE.Matrix3(),cc=new THREE.Color();
@@ -1011,7 +1011,7 @@ function addGarland(g){
 }
 
 /* ---------- new course parts: sweeps (ramps, spiral), mounds, belts, tunnel, decks, Santa's chair ---------- */
-const RAILMAT=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:0.85,side:THREE.DoubleSide});
+const RAILMAT=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:false,roughness:0.6,side:THREE.DoubleSide});
 function sweepGeo(N,pt,prof){
   const P=[],C=[];
   prof.forEach(pr=>{const cs=[[pr[0],pr[2]],[pr[1],pr[2]],[pr[1],pr[3]],[pr[0],pr[3]]],cf=pr[4];
@@ -1117,7 +1117,7 @@ function buildExtras(g,decals){
   /* conveyors */
   LV.conveyors.forEach(c=>{
     const cw=Math.round(c.w*2),ch=Math.round(c.h*2),cn=document.createElement('canvas');cn.width=cw;cn.height=ch;const cg=cn.getContext('2d');
-    const tx=new THREE.CanvasTexture(cn);tx.magFilter=tx.minFilter=THREE.NearestFilter;tx.generateMipmaps=false;
+    const tx=new THREE.CanvasTexture(cn);tx.magFilter=tx.minFilter=THREE.LinearFilter;tx.generateMipmaps=false;
     const pl=new THREE.Mesh(new THREE.PlaneGeometry(c.w*S,c.h*S),new THREE.MeshStandardMaterial({map:tx,roughness:1}));
     pl.rotation.x=-Math.PI/2;pl.position.set((c.x+c.w/2)*S,0.03+(c.lv?HH:0),(c.y+c.h/2)*S);pl.receiveShadow=true;g.add(pl);
     animFns.push(t=>{drawBelt(cg,cw,ch,c,t);tx.needsUpdate=true;});
