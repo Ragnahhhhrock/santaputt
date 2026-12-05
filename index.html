@@ -1349,8 +1349,8 @@ function drawTitleSnow(dt){
   const w=tsn.width=innerWidth,h=tsn.height=innerHeight;tsg.clearRect(0,0,w,h);tsg.fillStyle='#fff';
   flakes.forEach(f=>{f.y+=f.v*dt;if(f.y>1){f.y=0;f.x=Math.random();}const x=(f.x+Math.sin(tAll+f.p)*0.01)*w;tsg.fillRect(Math.round(x),Math.round(f.y*h),f.s|0||1,f.s|0||1);});
 }
-/* first tap on the title starts the theme (browsers block audio until a gesture) */
-document.getElementById('title').addEventListener('pointerdown',e=>{const fresh=!ac;initAudio();if(fresh&&!e.target.closest('button,a'))setTimeout(()=>{if(titleVisible())sfx.theme();},50);});
+/* first tap on the title starts the music playlist (browsers block audio until a gesture) */
+document.getElementById('title').addEventListener('pointerdown',()=>{initAudio();});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeElement&&document.activeElement.id==='pname')submitScore();});
 
 /* ---------- title screen: animated cast (dancing elves + snowmen, flying reindeer) ---------- */
