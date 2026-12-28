@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://santaputt.com/sitemap.xml
